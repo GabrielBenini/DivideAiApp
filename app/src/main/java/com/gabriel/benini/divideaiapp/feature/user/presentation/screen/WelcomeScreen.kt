@@ -35,8 +35,12 @@ fun WelcomeScreen(
     val submit = { onEvent(WelcomeContract.Event.Submit) }
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding()
-                .verticalScroll(rememberScrollState()).padding(spacing.extraLarge),
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(spacing.extraLarge),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -47,15 +51,32 @@ fun WelcomeScreen(
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.AccountBox, contentDescription = null, modifier = Modifier.size(40.dp))
+                    Icon(
+                        Icons.Default.AccountBox,
+                        contentDescription = null,
+                        modifier = Modifier.size(40.dp)
+                    )
                 }
             }
             Spacer(Modifier.height(spacing.medium))
-            Text("DivideAí", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+            Text(
+                "DivideAí",
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
             Spacer(Modifier.height(spacing.xxLarge))
-            Column(Modifier.widthIn(max = 480.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.large)) {
+            Column(
+                Modifier
+                    .widthIn(max = 480.dp)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(spacing.large)
+            ) {
                 Text("Boas-vindas!", style = MaterialTheme.typography.headlineMedium)
-                Text("Divida despesas com amigos de forma simples, rápida e organizada.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Divida despesas com amigos de forma simples, rápida e organizada.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 DivideAiTextField(
                     value = state.name,
                     onValueChange = { onEvent(WelcomeContract.Event.NameChanged(it)) },
@@ -66,11 +87,17 @@ fun WelcomeScreen(
                     isError = state.nameError != null,
                     supportingText = state.nameError,
                     leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done
+                    ),
                     keyboardActions = KeyboardActions(onDone = { if (canSubmit) submit() })
                 )
                 state.errorMessage?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
                 DivideAiButton(
                     text = if (state.pendingUserId != null) "Tentar novamente" else "Começar",
@@ -81,7 +108,12 @@ fun WelcomeScreen(
                 )
             }
             Spacer(Modifier.height(spacing.xxLarge))
-            Text("Compartilhe momentos, divida gastos.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(
+                "Compartilhe momentos, divida gastos.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -102,11 +134,21 @@ private fun WelcomeErrorPreview() {
 @Preview(name = "Loading", showBackground = true)
 @Composable
 private fun WelcomeLoadingPreview() {
-    DivideAiAppTheme { WelcomeScreen(WelcomeContract.State(name = "Mariana", isLoading = true), {}) }
+    DivideAiAppTheme {
+        WelcomeScreen(
+            WelcomeContract.State(name = "Mariana", isLoading = true), {})
+    }
 }
 
 @Preview(name = "Retry", showBackground = true)
 @Composable
 private fun WelcomeRetryPreview() {
-    DivideAiAppTheme { WelcomeScreen(WelcomeContract.State(name = "Mariana", pendingUserId = 1L, errorMessage = "Não foi possível salvar a sessão."), {}) }
+    DivideAiAppTheme {
+        WelcomeScreen(
+            WelcomeContract.State(
+                name = "Mariana",
+                pendingUserId = 1L,
+                errorMessage = "Não foi possível salvar a sessão."
+            ), {})
+    }
 }
