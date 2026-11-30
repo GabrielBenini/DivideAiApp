@@ -11,44 +11,43 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.gabriel.benini.divideaiapp.core.session.presentation.screen.SplashScreen
 import com.gabriel.benini.divideaiapp.core.session.presentation.viewmodel.SessionViewModel
 import com.gabriel.benini.divideaiapp.feature.expense.presentation.screen.ExpensesScreen
 import com.gabriel.benini.divideaiapp.feature.group.presentation.screen.GroupDetailsScreen
 import com.gabriel.benini.divideaiapp.feature.home.presentation.screen.HomeScreen
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun AppNavHost(
     navController: NavHostController = rememberNavController(),
-    sessionViewModel: SessionViewModel = hiltViewModel(),
+    sessionViewModel: SessionViewModel = hiltViewModel()
 ) {
-
     val sessionState by sessionViewModel.uiState.collectAsStateWithLifecycle()
 
     NavHost(
         navController = navController,
         startDestination = Route.Splash
     ) {
+
         composable<Route.Splash> {
+
             LaunchedEffect(sessionState) {
-                when {
-                    sessionState.isLoading -> {
+                if (
+                    !sessionState.isLoading &&
+                    sessionState.errorMessage == null
+                ) {
+                    delay(1500L.milliseconds)
 
-                    }
-
-                    sessionState.errorMessage != null -> {
-
-                    }
-
-                    sessionState.userId == null -> {
+                    if (sessionState.userId == null) {
                         navController.navigate(Route.Welcome) {
                             popUpTo<Route.Splash> {
                                 inclusive = true
                             }
                             launchSingleTop = true
                         }
-                    }
-
-                    else -> {
+                    } else {
                         navController.navigate(Route.Home) {
                             popUpTo<Route.Splash> {
                                 inclusive = true
@@ -56,10 +55,14 @@ fun AppNavHost(
                             launchSingleTop = true
                         }
                     }
-
                 }
             }
-            Text(sessionState.errorMessage ?: "Splash Screen")
+
+            SplashScreen(
+                isLoading = sessionState.isLoading,
+                errorMessage = sessionState.errorMessage,
+                onRetry = sessionViewModel::retry
+            )
         }
 
         composable<Route.Welcome> {
@@ -68,10 +71,16 @@ fun AppNavHost(
 
         composable<Route.Home> {
             HomeScreen(
-                onNavigateToProfile = { navController.navigate(Route.Profile) },
-                onNavigateToCreateGroup = { navController.navigate(Route.CreateGroup) },
+                onNavigateToProfile = {
+                    navController.navigate(Route.Profile)
+                },
+                onNavigateToCreateGroup = {
+                    navController.navigate(Route.CreateGroup)
+                },
                 onNavigateToGroupDetails = { groupId ->
-                    navController.navigate(Route.GroupDetails(groupId))
+                    navController.navigate(
+                        Route.GroupDetails(groupId)
+                    )
                 }
             )
         }
@@ -85,6 +94,7 @@ fun AppNavHost(
         }
 
         composable<Route.GroupDetails> { backStackEntry ->
+
             val route = backStackEntry.toRoute<Route.GroupDetails>()
             val groupId = route.groupId
 
@@ -102,11 +112,14 @@ fun AppNavHost(
                 onNavigateToSettlement = { id ->
                     navController.navigate(Route.Settlement(id))
                 },
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
             )
         }
 
         composable<Route.Members> { backStackEntry ->
+
             val route = backStackEntry.toRoute<Route.Members>()
             val groupId = route.groupId
 
@@ -114,35 +127,42 @@ fun AppNavHost(
         }
 
         composable<Route.Expenses> { backStackEntry ->
+
             val route = backStackEntry.toRoute<Route.Expenses>()
             val groupId = route.groupId
 
             ExpensesScreen(
                 groupId = groupId,
                 onNavigateToEditExpense = { expenseId ->
-                    navController.navigate(Route.EditExpense(expenseId))
+                    navController.navigate(
+                        Route.EditExpense(expenseId)
+                    )
                 }
             )
         }
 
         composable<Route.AddExpense> { backStackEntry ->
+
             val route = backStackEntry.toRoute<Route.AddExpense>()
             val groupId = route.groupId
+
             Text("AddExpense Screen - ID $groupId")
         }
 
         composable<Route.EditExpense> { backStackEntry ->
+
             val route = backStackEntry.toRoute<Route.EditExpense>()
             val expenseId = route.expenseId
+
             Text("EditExpense Screen - ID $expenseId")
         }
 
         composable<Route.Settlement> { backStackEntry ->
+
             val route = backStackEntry.toRoute<Route.Settlement>()
             val groupId = route.groupId
+
             Text("Settlement Screen - ID $groupId")
         }
-
-
     }
 }
