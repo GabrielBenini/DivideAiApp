@@ -16,6 +16,8 @@ import com.gabriel.benini.divideaiapp.core.session.presentation.viewmodel.Sessio
 import com.gabriel.benini.divideaiapp.feature.expense.presentation.screen.ExpensesScreen
 import com.gabriel.benini.divideaiapp.feature.group.presentation.screen.GroupDetailsScreen
 import com.gabriel.benini.divideaiapp.feature.home.presentation.screen.HomeScreen
+import com.gabriel.benini.divideaiapp.feature.user.presentation.screen.WelcomeScreen
+import com.gabriel.benini.divideaiapp.feature.user.presentation.viewmodel.WelcomeViewModel
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -66,7 +68,31 @@ fun AppNavHost(
         }
 
         composable<Route.Welcome> {
-            Text("Welcome Screen")
+
+            val welcomeViewModel: WelcomeViewModel = hiltViewModel()
+
+            val welcomeState by welcomeViewModel.uiState
+                .collectAsStateWithLifecycle()
+
+            LaunchedEffect(sessionState) {
+                if (
+                    !sessionState.isLoading &&
+                    sessionState.errorMessage == null &&
+                    sessionState.userId != null
+                ) {
+                    navController.navigate(Route.Home) {
+                        popUpTo<Route.Welcome> {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                }
+            }
+
+            WelcomeScreen(
+                state = welcomeState,
+                onEvent = welcomeViewModel::onEvent
+            )
         }
 
         composable<Route.Home> {
