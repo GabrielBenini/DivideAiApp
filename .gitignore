@@ -14,3 +14,16 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Release artifacts
+/app/release/
+*.apk
+*.aab
+
+# Signing credentials
+*.jks
+*.keystore
+keystore.properties
+
+# macOS
+.DS_Store
