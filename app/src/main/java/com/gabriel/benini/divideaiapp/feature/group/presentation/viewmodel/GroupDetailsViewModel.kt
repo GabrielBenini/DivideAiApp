@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gabriel.benini.divideaiapp.feature.settlement.domain.usecase.GetGroupBalanceUseCase
 import com.gabriel.benini.divideaiapp.feature.expense.domain.usecase.GetGroupExpensesSummaryUseCase
+import com.gabriel.benini.divideaiapp.feature.group.domain.usecase.UpdateGroupUseCase
+import com.gabriel.benini.divideaiapp.feature.group.domain.usecase.DeleteGroupUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,6 +14,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class GroupDetailsViewModel @Inject constructor(
+    private val updateGroup: UpdateGroupUseCase,
+    private val deleteGroup: DeleteGroupUseCase,
     private val getGroupBalance: GetGroupBalanceUseCase,
     private val getGroupExpensesSummary: GetGroupExpensesSummaryUseCase
 ) : ViewModel() {
@@ -20,8 +24,36 @@ class GroupDetailsViewModel @Inject constructor(
     private var loadJob: Job? = null
 
     fun onEvent(event: GroupDetailsContract.Event) {
+        if (_uiState.value.busy || _uiState.value.deleted) return
         when (event) {
+            is GroupDetailsContract.Event.Rename -> mutate(event.groupId, event.name.trim())
+            is GroupDetailsContract.Event.Delete -> mutate(event.groupId, null)
             is GroupDetailsContract.Event.Load -> load(event.groupId, event.userId)
+        }
+    }
+
+    private fun mutate(id: Long, name: String?) {
+        val current = _uiState.value
+        if (current.isLoading || current.errorMessage != null) return
+        if (name != null && name.isBlank()) return
+        _uiState.value = current.copy(busy = true, mutationError = null)
+        viewModelScope.launch {
+            try {
+                if (name == null) {
+                    deleteGroup(id)
+                    _uiState.value = current.copy(deleted = true)
+                } else {
+                    updateGroup(id, name)
+                    _uiState.value = current.copy(groupName = name)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value =
+                    current.copy(mutationError = "Não foi possível confirmar a alteração. Atualize antes de tentar novamente.")
+            } finally {
+                _uiState.value = _uiState.value.copy(busy = false)
+            }
         }
     }
 
@@ -52,8 +84,10 @@ class GroupDetailsViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 ensureActive()
-                _uiState.value = GroupDetailsContract.State(isLoading = false,
-                    errorMessage = "Não foi possível carregar o grupo. Tente novamente.")
+                _uiState.value = GroupDetailsContract.State(
+                    isLoading = false,
+                    errorMessage = "Não foi possível carregar o grupo. Tente novamente."
+                )
             }
         }
     }

@@ -3,77 +3,57 @@ package com.gabriel.benini.divideaiapp.core.session.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gabriel.benini.divideaiapp.core.session.domain.usecase.ObserveSessionUseCase
+import com.gabriel.benini.divideaiapp.core.session.domain.usecase.ClearSessionUseCase
+import com.gabriel.benini.divideaiapp.feature.user.domain.usecase.GetUserByIdUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import retrofit2.HttpException
 
 @HiltViewModel
 class SessionViewModel @Inject constructor(
-    private val observeSessionUseCase: ObserveSessionUseCase
+    private val observeSessionUseCase: ObserveSessionUseCase,
+    private val clearSessionUseCase: ClearSessionUseCase,
+    private val getUserByIdUseCase: GetUserByIdUseCase
 ) : ViewModel() {
-
-    private val _uiState = MutableStateFlow(
-        SessionContract.State()
-    )
-
+    private val _uiState = MutableStateFlow(SessionContract.State())
     val uiState = _uiState.asStateFlow()
-
-    private var sessionJob: Job? = null
+    private var job: Job? = null
 
     init {
-        observeSession()
+        observe()
     }
 
     fun retry() {
-        if (_uiState.value.errorMessage != null) {
-            observeSession()
-        }
+        if (_uiState.value.errorMessage != null) observe()
     }
 
-    private fun observeSession() {
-
-        sessionJob?.cancel()
-
-        _uiState.update {
-            it.copy(
-                userId = null,
-                isLoading = true,
-                errorMessage = null
-            )
-        }
-
-        sessionJob = viewModelScope.launch {
-
+    private fun observe() {
+        job?.cancel()
+        _uiState.value = SessionContract.State()
+        job = viewModelScope.launch {
             try {
-
                 observeSessionUseCase().collect { id ->
-
-                    _uiState.update {
-                        it.copy(
-                            userId = id,
-                            isLoading = false,
-                            errorMessage = null
-                        )
+                    if (id == null) {
+                        _uiState.value = SessionContract.State(isLoading = false)
+                    } else {
+                        _uiState.value = SessionContract.State()
+                        try {
+                            getUserByIdUseCase(id)
+                            _uiState.value = SessionContract.State(isLoading = false, userId = id)
+                        } catch (e: HttpException) {
+                            if (e.code() == 404) clearSessionUseCase() else throw e
+                        }
                     }
                 }
-
             } catch (e: CancellationException) {
                 throw e
-
             } catch (e: Exception) {
-
-                _uiState.update {
-                    it.copy(
-                        userId = null,
-                        isLoading = false,
-                        errorMessage = "Não foi possível recuperar a sessão."
-                    )
-                }
+                _uiState.value = SessionContract.State(
+                    isLoading = false,
+                    errorMessage = "Não foi possível validar a sessão. Tente novamente."
+                )
             }
         }
     }

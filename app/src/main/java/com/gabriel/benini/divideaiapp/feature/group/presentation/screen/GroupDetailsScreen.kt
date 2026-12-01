@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -23,21 +24,54 @@ fun GroupDetailsScreen(
     onNavigateToAddExpenses: () -> Unit,
     onNavigateToSettlement: () -> Unit,
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRename: (String) -> Unit = {},
+    onDelete: () -> Unit = {}
 ) {
+    var editing by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("") }
+    BackHandler(enabled = state.busy) {}
+    if (editing) AlertDialog(
+        onDismissRequest = { editing = false },
+        title = { Text("Editar grupo") },
+        text = {
+            DivideAiTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = "Nome do grupo"
+            )
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.isNotBlank(),
+                onClick = { editing = false; onRename(name) }) { Text("Salvar") }
+        },
+        dismissButton = { TextButton(onClick = { editing = false }) { Text("Cancelar") } }
+    )
+    if (deleting) DivideAiDialog(
+        title = "Excluir grupo?",
+        message = "Esta ação é irreversível e pode excluir as despesas e participantes associados.",
+        confirmLabel = "Excluir",
+        onConfirm = { deleting = false; onDelete() },
+        onDismiss = { deleting = false },
+        isDestructive = true
+    )
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { DivideAiTopAppBar(title = "Detalhes do grupo", onNavigateBack = onNavigateBack) }
+        topBar = {
+            DivideAiTopAppBar(
+                title = "Detalhes do grupo",
+                onNavigateBack = { if (!state.busy) onNavigateBack() })
+        }
     ) { padding ->
-        Box(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
+        Box(Modifier
+            .fillMaxSize()
+            .padding(padding)) {
             val error = state.errorMessage
             when {
-                state.isLoading -> DivideAiLoading(
+                state.isLoading || state.busy -> DivideAiLoading(
                     Modifier.align(Alignment.Center),
                     "Carregando grupo..."
                 )
@@ -56,6 +90,12 @@ fun GroupDetailsScreen(
                         .padding(MaterialTheme.spacing.large),
                     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
                 ) {
+                    state.mutationError?.let {
+                        Text(
+                            it,
+                            color = MaterialTheme.colorScheme.error
+                        ); TextButton(onClick = onRetry) { Text("Atualizar") }
+                    }
                     Text(state.groupName, style = MaterialTheme.typography.headlineMedium)
                     Text(
                         "${state.participantCount} participante(s)",
@@ -90,6 +130,15 @@ fun GroupDetailsScreen(
                             title = "Fechar conta",
                             subtitle = "Calcular transferências",
                             onClick = onNavigateToSettlement
+                        )
+                    }
+                    TextButton(onClick = {
+                        name = state.groupName; editing = true
+                    }) { Text("Editar grupo") }
+                    TextButton(onClick = { deleting = true }) {
+                        Text(
+                            "Excluir grupo",
+                            color = MaterialTheme.colorScheme.error
                         )
                     }
                     DivideAiButton(
