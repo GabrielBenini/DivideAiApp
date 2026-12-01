@@ -1,160 +1,93 @@
 package com.gabriel.benini.divideaiapp.feature.settlement.presentation.screen
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
+import android.content.res.Configuration
+import com.gabriel.benini.divideaiapp.core.ui.components.*
+import com.gabriel.benini.divideaiapp.core.ui.theme.*
 import com.gabriel.benini.divideaiapp.feature.settlement.presentation.viewmodel.SettlementContract
-import com.gabriel.benini.divideaiapp.feature.settlement.presentation.viewmodel.SettlementViewModel
+import com.gabriel.benini.divideaiapp.feature.settlement.presentation.viewmodel.SettlementContract.Event
 
 @Composable
 fun SettlementScreen(
-    viewModel: SettlementViewModel = hiltViewModel()
+    state: SettlementContract.State,
+    onEvent: (Event) -> Unit,
+    onBack: () -> Unit,
+    onRetry: () -> Unit
 ) {
-
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(Unit) {
-        viewModel.onEvent(
-            SettlementContract.Event.LoadGroupSettlement(3L)
-        )
-    }
-
-    Scaffold { innerPadding ->
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp),
-            contentAlignment = Alignment.Center
+    BackHandler(enabled = state.busy) { }
+    Scaffold(topBar = {
+        DivideAiTopAppBar(
+            title = "Fechar conta",
+            onNavigateBack = { if (!state.busy) onBack() })
+    }) { padding ->
+        Column(
+            Modifier
+             .fillMaxSize()
+             .padding(padding)
+             .imePadding()
+             .verticalScroll(rememberScrollState())
+             .padding(MaterialTheme.spacing.large),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
         ) {
-
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-
-                uiState.errorMessage?.let { message ->
-                    item {
-                        Text(text = message)
-                    }
-                }
-
-                uiState.balance?.let { balance ->
-
-                    item {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text("Saldo do grupo")
-                            Text("Group ID: ${balance.groupId}")
-                            Text("Group Name: ${balance.groupName}")
-                            Text("Total: ${balance.totalAmountInCents}")
-                            Text("Participants: ${balance.participantCount}")
-
-                            HorizontalDivider()
-                        }
-                    }
-
-                    if (balance.participants.isEmpty()) {
-                        item {
-                            Text("Nenhum participante encontrado")
-                        }
-                    }
-
-                    items(
-                        items = balance.participants,
-                        key = { participant ->
-                            "participant-${participant.userId}"
-                        }
-                    ) { participant ->
-
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text("User ID: ${participant.userId}")
-                            Text("Nome: ${participant.userName}")
-                            Text("Total pago: ${participant.totalPaidInCents}")
-                            Text("Parte individual: ${participant.shareAmountInCents}")
-                            Text("Saldo: ${participant.balanceInCents}")
-
-                            HorizontalDivider()
-                        }
-                    }
-                }
-
-                uiState.settlement?.let { settlement ->
-
-                    item {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text("Fechamento do grupo")
-                            Text("Group ID: ${settlement.groupId}")
-                            Text("Group Name: ${settlement.groupName}")
-                            Text("Total: ${settlement.totalAmountInCents}")
-                            Text("Participants: ${settlement.participantCount}")
-
-                            HorizontalDivider()
-
-                            Text("Transferências necessárias")
-                        }
-                    }
-
-                    if (settlement.transfers.isEmpty()) {
-                        item {
-                            Text("Nenhuma transferência necessária")
-                        }
-                    }
-
-                    items(
-                        items = settlement.transfers,
-                        key = { transfer ->
-                            "transfer-${transfer.fromUserId}-${transfer.toUserId}"
-                        }
-                    ) { transfer ->
-
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text("From User ID: ${transfer.fromUserId}")
-                            Text("De: ${transfer.fromUserName}")
-                            Text("To User ID: ${transfer.toUserId}")
-                            Text("Para: ${transfer.toUserName}")
-                            Text("Valor: ${transfer.amountInCents}")
-
-                            HorizontalDivider()
-                        }
-                    }
-                }
+            if (state.busy) DivideAiLoading(message = "Aguarde...")
+            state.error?.let {
+                DivideAiErrorState(
+                    title = "Algo deu errado",
+                    description = it,
+                    actionLabel = "Atualizar dados",
+                    onAction = onRetry
+                )
             }
-
-            if (uiState.isLoading) {
-                CircularProgressIndicator()
+            state.settlement?.let { result ->
+                Text(result.groupName, style = MaterialTheme.typography.headlineSmall)
+                Text("Total de despesas"); DivideAiMoneyText(result.totalAmountInCents)
+                Text("Saldos dos participantes", style = MaterialTheme.typography.titleLarge)
+                result.participants.forEach { participant ->
+                    DivideAiListItem(
+                        title = participant.userName,
+                        trailingContent = {
+                            DivideAiMoneyText(
+                                participant.balanceInCents,
+                                tone = if (participant.balanceInCents > 0) MoneyTone.Positive else if (participant.balanceInCents < 0) MoneyTone.Negative else MoneyTone.Neutral
+                            )
+                        })
+                }
+                Text("Transferências sugeridas", style = MaterialTheme.typography.titleLarge)
+                if (result.transfers.isEmpty()) DivideAiEmptyState(
+                    "Tudo acertado",
+                    "Não há transferências necessárias."
+                )
+                result.transfers.forEach { transfer ->
+                    DivideAiCard {
+                        Column(
+                            Modifier.padding(
+                                MaterialTheme.spacing.large
+                            )
+                        ) {
+                            Text("${transfer.fromUserName} → ${transfer.toUserName}"); DivideAiMoneyText(
+                            transfer.amountInCents
+                        )
+                        }
+                    }
+                }
+                Text("As transferências são apenas sugestões. Nenhum pagamento é realizado pelo aplicativo.")
             }
         }
     }
+}
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PreviewSettlement() {
+    DivideAiAppTheme { SettlementScreen(SettlementContract.State(), {}, {}, {}) }
 }
