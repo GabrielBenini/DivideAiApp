@@ -8,5 +8,6 @@ data class Expense(
     val amountInCents: Long,
     val paidByUserName: String,
     val groupId: Long,
-    val createdAt: LocalDateTime
+    val createdAt: LocalDateTime,
+    val paidByUserId: Long
 )

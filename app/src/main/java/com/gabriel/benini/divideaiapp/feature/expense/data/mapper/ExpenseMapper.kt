@@ -11,6 +11,7 @@ fun ExpenseResponseDto.toDomain(): Expense{
         amountInCents = amountInCents,
         paidByUserName = paidByUserName,
         groupId = groupId,
-        createdAt = LocalDateTime.parse(createdAt)
+        createdAt = LocalDateTime.parse(createdAt),
+        paidByUserId = paidByUserId
     )
 }

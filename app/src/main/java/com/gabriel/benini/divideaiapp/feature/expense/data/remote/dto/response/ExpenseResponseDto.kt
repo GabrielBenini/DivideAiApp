@@ -6,5 +6,6 @@ data class ExpenseResponseDto(
     val amountInCents: Long,
     val paidByUserName: String,
     val groupId: Long,
-    val createdAt: String
+    val createdAt: String,
+    val paidByUserId: Long
 )
