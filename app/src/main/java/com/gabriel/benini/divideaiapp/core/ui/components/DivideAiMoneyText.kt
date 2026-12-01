@@ -32,7 +32,7 @@ fun DivideAiMoneyText(
     val typography = MaterialTheme.financialTypography
     Text(
         text = formatted, modifier = modifier,
-        color = when (tone) {
+        color = when (if (amountInCents == 0L && tone != MoneyTone.Default) MoneyTone.Neutral else tone) {
             MoneyTone.Default -> MaterialTheme.colorScheme.onSurface
             MoneyTone.Positive -> colors.positive
             MoneyTone.Negative -> colors.negative
