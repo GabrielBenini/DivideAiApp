@@ -6,7 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.gabriel.benini.divideaiapp.core.navigation.AppNavHost
 import com.gabriel.benini.divideaiapp.core.ui.theme.DivideAiAppTheme
-import com.gabriel.benini.divideaiapp.feature.user.presentation.screen.UserScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
