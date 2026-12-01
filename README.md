@@ -1,58 +1,91 @@
 # DivideAí — Android
 
-![Kotlin](https://img.shields.io/badge/Kotlin-Android-047857) ![Compose](https://img.shields.io/badge/Jetpack_Compose-UI-047857) ![Architecture](https://img.shields.io/badge/MVVM-Clean_Architecture-047857) ![Android](https://img.shields.io/badge/Android-API_26%2B-047857)
+**Share moments, split expenses.**
 
-DivideAí is a native Android application for organizing group expenses, calculating shared balances and helping participants settle what they owe. It integrates with a Java/Spring Boot REST API backed by PostgreSQL.
+DivideAí is a native Android application for organizing shared expenses, tracking group balances and calculating suggested transfers between participants. Built as a full-stack portfolio project, it connects a Kotlin and Jetpack Compose client to a Java/Spring Boot REST API backed by PostgreSQL.
 
-[Backend repository](https://github.com/GabrielBenini/DivideAi) · [Portfolio](https://gabrielbenini-portfolio.vercel.app/en)
+![Kotlin](https://img.shields.io/badge/Kotlin-Android-7F52FF?logo=kotlin)
+![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4)
+![Architecture](https://img.shields.io/badge/Architecture-MVVM%20%2B%20Clean-047857)
+![Android](https://img.shields.io/badge/Android-API%2026%2B-3DDC84)
+
+## Screenshots
+
+### Light mode
+
+| Home | Group details | Expenses |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/light/Screenshot_20261201_172542.png" width="240" alt="Home"> | <img src="docs/screenshots/light/Screenshot_20261201_172518.png" width="240" alt="Group details"> | <img src="docs/screenshots/light/Screenshot_20261201_172607.png" width="240" alt="Expenses"> |
+
+| Participants | Add expense | Edit expense |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/light/Screenshot_20261201_172556.png" width="240" alt="Participants"> | <img src="docs/screenshots/light/Screenshot_20261201_172641.png" width="240" alt="Add expense"> | <img src="docs/screenshots/light/Screenshot_20261201_172950.png" width="240" alt="Edit expense"> |
+
+| Suggested transfers | Participant summary | Profile |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/light/Screenshot_20261201_172701.png" width="240" alt="Suggested transfers"> | <img src="docs/screenshots/light/Screenshot_20261201_172710.png" width="240" alt="Participant summary"> | <img src="docs/screenshots/light/Screenshot_20261201_172725.png" width="240" alt="Profile"> |
+
+| Create group |
+| :---: |
+| <img src="docs/screenshots/light/Screenshot_20261201_172928.png" width="240" alt="Create group"> |
+
+### Dark mode
+
+| Welcome | Home | Group details |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/dark/Screenshot_20261201_173158.png" width="240" alt="Welcome"> | <img src="docs/screenshots/dark/Screenshot_20261201_173011.png" width="240" alt="Home"> | <img src="docs/screenshots/dark/Screenshot_20261201_173019.png" width="240" alt="Group details"> |
+
+| Expenses | Suggested transfers |
+| :---: | :---: |
+| <img src="docs/screenshots/dark/Screenshot_20261201_173030.png" width="240" alt="Expenses"> | <img src="docs/screenshots/dark/Screenshot_20261201_173041.png" width="240" alt="Suggested transfers"> |
 
 ## Features
 
-- Local profile session and personalized dashboard
-- Group creation and participant management
-- Expense registration, editing and history
-- Individual balances and settlement suggestions
-- Reusable Material 3 design system
-- Light and dark themes
-- Portuguese and English localization
-- Cloud API integration
-
-## Preview
-
-<!-- Add actual screenshots to docs/screenshots/en/ and docs/screenshots/pt/.
-Suggested filenames: home.png, group-details.png, expenses.png, add-expense.png, settlement.png, profile.png.
-Add a demo video link after recording. -->
-
-Screenshots and demonstration video will be added with the portfolio release.
+- Local profile session and profile editing.
+- Create, edit and manage expense-sharing groups.
+- Add and remove group participants.
+- Register, edit and delete expenses.
+- Equal expense splitting and individual balance calculation.
+- Dashboard with amounts to pay and receive across groups.
+- Suggested settlement transfers and individual participant summaries.
+- Copy transfer instructions.
+- Light and dark themes, reusable Material 3 components and Portuguese/English localization.
 
 ## Technology stack
 
-| Technology | Role |
+| Area | Technologies |
 | --- | --- |
-| Kotlin | Native Android development |
-| Jetpack Compose / Material 3 | Declarative UI |
-| ViewModel / StateFlow / Coroutines | State and asynchronous operations |
-| Hilt | Dependency injection |
-| Retrofit / OkHttp / Gson | REST API integration |
-| DataStore | Local session persistence |
-| Navigation Compose | Screen navigation |
-| Gradle Kotlin DSL / Version Catalog | Build and dependency management |
+| Language | Kotlin |
+| UI | Jetpack Compose, Material 3 |
+| Architecture | Clean Architecture, MVVM, unidirectional data flow |
+| Dependency injection | Hilt |
+| Networking | Retrofit, OkHttp, Gson |
+| State management | ViewModel, StateFlow, Coroutines |
+| Navigation | Navigation Compose, Kotlin Serialization |
+| Local persistence | Preferences DataStore |
+| Build | Gradle Kotlin DSL, Version Catalog, KSP |
+| Testing | Unit tests and Compose UI tests |
+| Backend | Java 21, Spring Boot, Spring Data JPA, PostgreSQL |
+| Cloud | Render, Neon, Docker |
 
 ## Architecture
 
-Feature-first organization with Clean Architecture principles, MVVM and unidirectional data flow. Presentation contracts define UI state, events and effects. Use cases encapsulate domain operations; repositories abstract data access.
+The Android client follows a feature-first organization with separate presentation, domain and data layers. Presentation uses MVVM with immutable UI state, events and one-off effects. Use cases encapsulate domain operations, while repository interfaces decouple the domain from networking and persistence implementations.
 
 ```mermaid
 flowchart TD
- UI[Compose screens] --> VM[ViewModels / Contracts]
- VM --> UC[Domain use cases]
- UC --> R[Repository interfaces]
- RI[Repository implementations] -. implements .-> R
- RI --> N[Retrofit / API]
- RI --> DS[DataStore / session]
- N --> B[Spring Boot backend]
- B --> DB[(PostgreSQL)]
+    UI[Compose UI] --> VM[ViewModel]
+    VM --> UC[Use cases]
+    UC --> RI[Repository interfaces]
+    RI -. implemented by .-> RE[Repository implementations]
+    RE --> API[Retrofit REST API]
+    RE --> DS[DataStore - local session]
+    API --> BE[Spring Boot backend]
+    BE --> DB[(PostgreSQL)]
+    VM -. UI state and effects .-> UI
 ```
+
+### Package organization
 
 ```text
 com.gabriel.benini.divideaiapp/
@@ -63,6 +96,8 @@ com.gabriel.benini.divideaiapp/
 │   ├── network/
 │   ├── session/
 │   └── ui/
+│       ├── components/
+│       └── theme/
 └── feature/
     ├── user/
     ├── home/
@@ -71,45 +106,70 @@ com.gabriel.benini.divideaiapp/
     └── settlement/
 ```
 
-Features use presentation, domain and data layers where applicable. The UI design system centralizes reusable components, spacing, colors and typography.
+Feature packages are organized into data, domain and presentation layers where applicable. Shared UI components and theme tokens provide a consistent visual identity.
 
-## Application flow
+## Expense splitting
 
-Splash → Welcome / existing session → Home → Group details → Members / Expenses / Settlement. Profile management is available from the main flow.
+Monetary amounts are represented as integer cents. The backend calculates each participant's share, subtracts it from the amount already paid and returns suggested transfers to settle outstanding balances.
+
+For example, a group of three with R$ 1,800.00 in expenses has an individual share of R$ 600.00:
+
+| Participant | Paid | Balance |
+| --- | ---: | ---: |
+| Angela | R$ 450.00 | −R$ 150.00 |
+| Gabriel | R$ 1,170.00 | +R$ 570.00 |
+| Matheus | R$ 180.00 | −R$ 420.00 |
+
+The suggested transfers are Angela → Gabriel (R$ 150.00) and Matheus → Gabriel (R$ 420.00).
+
+## Backend integration
+
+The Android client integrates with 21 REST endpoints covering users, groups, membership, expenses, balances and settlements.
+
+- [Backend repository](https://github.com/GabrielBenini/DivideAi)
+- API base URL: `https://divideai-api-9vpj.onrender.com/`
+
+The hosted demo uses a free cloud service and may experience a cold-start delay after inactivity.
 
 ## Getting started
 
-Requirements: Android Studio, compatible Android SDK and an emulator or physical device running Android API 26 or later.
+### Requirements
+
+- Android Studio with the SDK required by the project.
+- Android device or emulator running API 26 or later.
+- Internet access for the hosted API.
 
 ```bash
 git clone https://github.com/GabrielBenini/DivideAiApp.git
 cd DivideAiApp
-./gradlew assembleDebug
 ```
 
-Open the repository in Android Studio, sync Gradle and run the app. For a local backend on an emulator, use `http://10.0.2.2:8080/` in the network configuration instead of the cloud URL. See the backend repository for server setup.
+Open the project in Android Studio, synchronize Gradle and run the `app` configuration. To use a local backend, update the base URL in `NetworkConstants.kt`. For the standard Android emulator, use `http://10.0.2.2:8080/` when the backend runs locally on port 8080.
 
-The cloud demo uses Render and Neon; the initial request may be slow after inactivity.
+### APK
+
+A signed APK is intended to be distributed through [GitHub Releases](https://github.com/GabrielBenini/DivideAiApp/releases). Check the releases page for availability.
 
 ## Testing
 
-Unit and Compose UI tests are included in the project. Run using:
+The project includes unit and Compose UI tests. Run them using Android Studio or Gradle:
 
 ```bash
 ./gradlew testDebugUnitTest
 ./gradlew connectedDebugAndroidTest
 ```
 
-The signed release APK has been manually validated on a physical Android device.
+Instrumented tests require a connected Android device or emulator. The app has also been manually validated on an Android device against the hosted backend.
 
-## Download
+## MVP scope and future improvements
 
-A signed release APK has been generated. The public download will be linked here after publication and distribution requirements are reviewed.
+DivideAí is an educational portfolio MVP, not a production financial service. It calculates suggested transfers but does not process payments. The current profile session is local and is not a real authentication or authorization mechanism. Use fictional demonstration data only.
 
-## MVP limitations
-
-This is a portfolio demonstration. Local profile selection is not authentication, and the backend does not enforce user authorization. Use fictional information only. Settlement suggestions do not execute actual payments. Future work includes authentication, private group invitations and production security hardening.
+Potential improvements include secure authentication and authorization, group invitations, custom expense splits, settlement tracking, improved offline support and Google Play distribution.
 
 ## Author
 
-Gabriel Benini Avalca — [GitHub](https://github.com/GabrielBenini) · [Portfolio](https://gabrielbenini-portfolio.vercel.app/en)
+**Gabriel Benini Avalca** — Android and Java Developer
+
+- [GitHub](https://github.com/GabrielBenini)
+- [Portfolio](https://gabrielbenini-portfolio.vercel.app/en)
