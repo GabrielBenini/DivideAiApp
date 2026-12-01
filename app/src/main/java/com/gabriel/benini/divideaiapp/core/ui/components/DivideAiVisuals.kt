@@ -26,9 +26,11 @@ fun DivideAiLogo(modifier: Modifier = Modifier) {
         shape = MaterialTheme.shapes.extraLarge,
         color = Color(0xFF047857)
     ) {
-        Canvas(Modifier
-            .padding(18.dp)
-            .fillMaxSize()) {
+        Canvas(
+            Modifier
+                .padding(18.dp)
+                .fillMaxSize()
+        ) {
             val w = size.width;
             val h = size.height
             drawCircle(Color.White, w * .12f, Offset(w * .22f, h * .22f))

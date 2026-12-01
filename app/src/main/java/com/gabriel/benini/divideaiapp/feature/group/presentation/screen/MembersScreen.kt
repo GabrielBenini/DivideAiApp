@@ -51,10 +51,18 @@ fun MembersScreen(
             }
             val available = state.users.filter { u -> state.members.none { it.userId == u.id } }
             DivideAiDashboard {
-                Text("Pessoas do grupo"); Text(
-                "${state.members.size} participantes",
-                style = MaterialTheme.typography.headlineMedium
-            )
+                Text("Pessoas do grupo")
+
+                val count = state.members.size
+
+                Text(
+                    text = if (count == 1) {
+                        "1 participante"
+                    } else {
+                        "$count participantes"
+                    },
+                    style = MaterialTheme.typography.headlineMedium
+                )
             }
             var query by remember { mutableStateOf("") }
             DivideAiTextField(
