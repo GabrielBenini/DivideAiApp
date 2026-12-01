@@ -1,5 +1,6 @@
 package com.gabriel.benini.divideaiapp.feature.group.presentation.screen
 
+import com.gabriel.benini.divideaiapp.core.ui.components.DivideAiLogo
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -54,20 +55,7 @@ fun CreateGroupScreen(
                 .padding(spacing.extraLarge),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Surface(
-                modifier = Modifier.size(80.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.Default.Person,
-                        contentDescription = null,
-                        modifier = Modifier.size(40.dp)
-                    )
-                }
-            }
+            DivideAiLogo()
             Spacer(Modifier.height(spacing.xxLarge))
             Column(
                 Modifier

@@ -33,11 +33,11 @@ fun MembersScreen(
     }) { padding ->
         Column(
             Modifier
-             .fillMaxSize()
-             .padding(padding)
-             .imePadding()
-             .verticalScroll(rememberScrollState())
-             .padding(MaterialTheme.spacing.large),
+                .fillMaxSize()
+                .padding(padding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(MaterialTheme.spacing.large),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
         ) {
             if (state.busy) DivideAiLoading(message = "Aguarde...")
@@ -50,32 +50,58 @@ fun MembersScreen(
                 )
             }
             val available = state.users.filter { u -> state.members.none { it.userId == u.id } }
+            DivideAiDashboard {
+                Text("Pessoas do grupo"); Text(
+                "${state.members.size} participantes",
+                style = MaterialTheme.typography.headlineMedium
+            )
+            }
+            var query by remember { mutableStateOf("") }
+            DivideAiTextField(
+                query,
+                { query = it },
+                "Buscar usuário",
+                modifier = Modifier.fillMaxWidth()
+            )
             DivideAiDropdown(
-                options = available,
+                options = available.filter {
+                    it.name.contains(
+                        query,
+                        ignoreCase = true
+                    ) || it.id.toString() == query
+                },
                 selectedOption = available.firstOrNull { it.id == state.selected },
                 onOptionSelected = { onEvent(Event.Select(it.id)) },
-                optionLabel = { it.name },
+                optionLabel = { "${it.name} · #${it.id}" },
                 label = "Adicionar participante",
                 enabled = !state.busy
             )
             DivideAiButton(
                 "Adicionar",
                 onClick = { onEvent(Event.Add(groupId)) },
-                enabled = !state.busy && state.selected != null
+                modifier = Modifier.fillMaxWidth(), enabled = !state.busy && state.selected != null
             )
             if (state.loaded && state.members.isEmpty()) DivideAiEmptyState(
                 "Sem participantes",
                 "Adicione participantes ao grupo."
             )
+            Text("Membros", style = MaterialTheme.typography.titleLarge)
             var removeId by remember { mutableStateOf<Long?>(null) }
             state.members.forEach { member ->
                 DivideAiListItem(
                     title = member.userName,
+                    subtitle = if (member.userId == userId) "Você" else "Participante",
+                    leadingContent = { DivideAiAvatar(member.userName) },
                     trailingContent = {
                         TextButton(
                             onClick = { removeId = member.userId },
                             enabled = !state.busy && member.userId != userId
-                        ) { Text("Remover") }
+                        ) {
+                            Text(
+                                "Remover",
+                                color = if (member.userId == userId || state.busy) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
+                            )
+                        }
                     })
             }
             removeId?.let { id ->

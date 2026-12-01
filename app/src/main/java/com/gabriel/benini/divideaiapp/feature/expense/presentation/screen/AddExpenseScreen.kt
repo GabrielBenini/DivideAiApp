@@ -32,11 +32,11 @@ fun AddExpenseScreen(
     }) { padding ->
         Column(
             Modifier
-             .fillMaxSize()
-             .padding(padding)
-             .imePadding()
-             .verticalScroll(rememberScrollState())
-             .padding(MaterialTheme.spacing.large),
+                .fillMaxSize()
+                .padding(padding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(MaterialTheme.spacing.large),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
         ) {
             if (state.busy) DivideAiLoading(message = "Aguarde...")
@@ -48,36 +48,19 @@ fun AddExpenseScreen(
                     onAction = onRetry
                 )
             }
-            DivideAiTextField(
+            DivideAiExpenseForm(
                 state.description,
-                { onEvent(Event.Description(it)) },
-                "Descrição",
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.busy
-            )
-            DivideAiTextField(
                 state.amount,
-                { onEvent(Event.Amount(it)) },
-                "Valor (R$)",
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.busy,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-            )
-            DivideAiDropdown(
-                options = state.members,
-                selectedOption = state.members.firstOrNull { it.userId == state.payer },
-                onOptionSelected = { onEvent(Event.Payer(it.userId)) },
-                optionLabel = { it.userName },
-                label = "Pago por",
-                enabled = !state.busy
-            )
-            DivideAiButton(
-                "Salvar despesa",
-                onClick = { onEvent(Event.Submit(id)) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = state.loaded && !state.busy && !state.completed,
-                isLoading = state.busy
-            )
+                state.members,
+                state.payer,
+                enabled = state.loaded && !state.busy,
+                canSave = state.loaded && !state.busy && !state.completed,
+                busy = state.busy,
+                editing = false,
+                onDescription = { onEvent(Event.Description(it)) },
+                onAmount = { onEvent(Event.Amount(it)) },
+                onPayer = { onEvent(Event.Payer(it)) },
+                onSave = { onEvent(Event.Submit(id)) })
         }
     }
 }

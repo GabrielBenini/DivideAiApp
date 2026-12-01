@@ -32,11 +32,11 @@ fun ProfileScreen(
     }) { padding ->
         Column(
             Modifier
-             .fillMaxSize()
-             .padding(padding)
-             .imePadding()
-             .verticalScroll(rememberScrollState())
-             .padding(MaterialTheme.spacing.large),
+                .fillMaxSize()
+                .padding(padding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(MaterialTheme.spacing.large),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
         ) {
             if (state.busy) DivideAiLoading(message = "Aguarde...")
@@ -48,6 +48,15 @@ fun ProfileScreen(
                     onAction = onRetry
                 )
             }
+            Column(
+                Modifier.fillMaxWidth(),
+                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+            ) {
+                DivideAiAvatar(state.name, large = true)
+                Text(state.name, style = MaterialTheme.typography.headlineSmall)
+                Text("Seu perfil no DivideAí", style = MaterialTheme.typography.bodyMedium)
+            }
+            Text("Informações pessoais", style = MaterialTheme.typography.titleLarge)
             DivideAiTextField(
                 state.name,
                 { onEvent(Event.Name(it)) },
@@ -58,14 +67,15 @@ fun ProfileScreen(
             DivideAiButton(
                 "Salvar alterações",
                 onClick = { userId?.let { onEvent(Event.Save(it)) } },
-                enabled = state.loaded && !state.busy
+                modifier = Modifier.fillMaxWidth(), enabled = state.loaded && !state.busy
             )
             if (state.saved) Text("Perfil atualizado.")
+            Text("Conta", style = MaterialTheme.typography.titleLarge)
             var confirm by remember { mutableStateOf(false) }
             DivideAiButton(
                 "Encerrar sessão",
                 onClick = { confirm = true },
-                variant = ButtonVariant.Outlined,
+                modifier = Modifier.fillMaxWidth(), variant = ButtonVariant.Outlined,
                 enabled = !state.busy
             )
             if (confirm) DivideAiDialog(

@@ -30,7 +30,8 @@ fun DivideAiMoneyText(
     }
     val colors = MaterialTheme.financialColors
     val typography = MaterialTheme.financialTypography
-    Text(text = formatted, modifier = modifier,
+    Text(
+        text = formatted, modifier = modifier,
         color = when (tone) {
             MoneyTone.Default -> MaterialTheme.colorScheme.onSurface
             MoneyTone.Positive -> colors.positive
@@ -42,7 +43,8 @@ fun DivideAiMoneyText(
             MoneySize.Medium -> typography.amountMedium
             MoneySize.Small -> typography.amountSmall
             MoneySize.Compact -> typography.amountCompact
-        })
+        }
+    )
 }
 
 @Preview(name = "Light Mode", showBackground = true)
@@ -51,8 +53,12 @@ fun DivideAiMoneyText(
 private fun DivideAiMoneyTextPreview() {
     DivideAiAppTheme {
         Surface(color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxWidth().padding(MaterialTheme.spacing.large),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(MaterialTheme.spacing.large),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
+            ) {
                 DivideAiMoneyText(15450, tone = MoneyTone.Positive, size = MoneySize.Large)
                 DivideAiMoneyText(-15450, tone = MoneyTone.Negative)
                 DivideAiMoneyText(0, tone = MoneyTone.Neutral)

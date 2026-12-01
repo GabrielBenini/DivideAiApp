@@ -33,7 +33,7 @@ fun HomeScreen(
             DivideAiTopAppBar(
                 title = "DivideAí", actions = {
                     IconButton(onClick = onNavigateToProfile) {
-                        Icon(Icons.Default.Person, contentDescription = "Meu perfil")
+                        DivideAiAvatar(state.userName)
                     }
                 })
         },
@@ -99,7 +99,7 @@ fun HomeScreen(
                     ) {
                         Text("Meus grupos", style = MaterialTheme.typography.titleLarge)
                         Text(
-                            "${state.groups.size} grupo(s)",
+                            "${state.groups.size} ${if (state.groups.size == 1) "grupo" else "grupos"}",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -118,7 +118,10 @@ fun HomeScreen(
                         variant = CardVariant.Outlined
                     ) {
                         DivideAiListItem(
-                            title = group.name, subtitle = "Ver detalhes",
+                            title = group.name, subtitle = when {
+                                group.balanceInCents > 0 -> "A receber"; group.balanceInCents < 0 -> "A pagar"; else -> "Sem saldo pendente"
+                            },
+                            leadingContent = { DivideAiAvatar(group.name) },
                             onClick = { onNavigateToGroupDetails(group.id) },
                             trailingContent = {
                                 DivideAiMoneyText(
@@ -137,7 +140,7 @@ fun HomeScreen(
 @Composable
 private fun HomeBalance(state: HomeContract.State) {
     val spacing = MaterialTheme.spacing
-    DivideAiCard(modifier = Modifier.fillMaxWidth(), variant = CardVariant.Filled) {
+    DivideAiDashboard {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -145,11 +148,7 @@ private fun HomeBalance(state: HomeContract.State) {
             verticalArrangement = Arrangement.spacedBy(spacing.medium)
         ) {
             Text("Seu saldo geral", style = MaterialTheme.typography.titleMedium)
-            DivideAiMoneyText(
-                state.totalBalance,
-                tone = tone(state.totalBalance),
-                size = MoneySize.Large
-            )
+            DivideAiDashboardMoney(state.totalBalance)
             HorizontalDivider()
             Row(
                 Modifier.fillMaxWidth(),
@@ -157,19 +156,11 @@ private fun HomeBalance(state: HomeContract.State) {
             ) {
                 Column(Modifier.weight(1f)) {
                     Text("A receber", style = MaterialTheme.typography.labelMedium)
-                    DivideAiMoneyText(
-                        state.totalToReceive,
-                        tone = MoneyTone.Positive,
-                        size = MoneySize.Compact
-                    )
+                    DivideAiDashboardMoney(state.totalToReceive, false)
                 }
                 Column(Modifier.weight(1f)) {
                     Text("A pagar", style = MaterialTheme.typography.labelMedium)
-                    DivideAiMoneyText(
-                        state.totalToPay,
-                        tone = MoneyTone.Negative,
-                        size = MoneySize.Compact
-                    )
+                    DivideAiDashboardMoney(state.totalToPay, false)
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.gabriel.benini.divideaiapp.feature.user.presentation.screen
 
+import com.gabriel.benini.divideaiapp.core.ui.components.DivideAiLogo
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -44,20 +45,7 @@ fun WelcomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Surface(
-                modifier = Modifier.size(80.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.Default.AccountBox,
-                        contentDescription = null,
-                        modifier = Modifier.size(40.dp)
-                    )
-                }
-            }
+            DivideAiLogo()
             Spacer(Modifier.height(spacing.medium))
             Text(
                 "DivideAí",
@@ -71,7 +59,7 @@ fun WelcomeScreen(
                     .fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(spacing.large)
             ) {
-                Text("Boas-vindas!", style = MaterialTheme.typography.headlineMedium)
+                Text("Dividir ficou mais fácil.", style = MaterialTheme.typography.headlineMedium)
                 Text(
                     "Divida despesas com amigos de forma simples, rápida e organizada.",
                     style = MaterialTheme.typography.bodyMedium,

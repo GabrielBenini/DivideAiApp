@@ -1,5 +1,6 @@
 package com.gabriel.benini.divideaiapp.core.session.presentation.screen
 
+import com.gabriel.benini.divideaiapp.core.ui.components.DivideAiLogo
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,28 +49,19 @@ fun SplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
                 ) {
-                    Surface(
-                        modifier = Modifier.size(80.dp),
-                        shape = MaterialTheme.shapes.extraLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.AccountBox,
-                                contentDescription = null,
-                                modifier = Modifier.size(40.dp)
-                            )
-                        }
-                    }
+                    DivideAiLogo()
                     Text(
                         text = "DivideAí",
                         style = MaterialTheme.typography.headlineLarge,
@@ -89,6 +81,7 @@ fun SplashScreen(
                             actionLabel = "Tentar novamente",
                             onAction = onRetry
                         )
+
                         isLoading -> DivideAiLoading()
                     }
                 }
@@ -104,8 +97,10 @@ fun SplashScreen(
 }
 
 @Preview(name = "Light Mode", showBackground = true, widthDp = 360, heightDp = 800)
-@Preview(name = "Dark Mode", showBackground = true, widthDp = 360, heightDp = 800,
-    uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    name = "Dark Mode", showBackground = true, widthDp = 360, heightDp = 800,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun SplashScreenPreview() {
     DivideAiAppTheme {
@@ -114,8 +109,10 @@ private fun SplashScreenPreview() {
 }
 
 @Preview(name = "Error - Light Mode", showBackground = true, widthDp = 360, heightDp = 800)
-@Preview(name = "Error - Dark Mode", showBackground = true, widthDp = 360, heightDp = 800,
-    uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    name = "Error - Dark Mode", showBackground = true, widthDp = 360, heightDp = 800,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun SplashScreenErrorPreview() {
     DivideAiAppTheme {

@@ -29,8 +29,7 @@ fun ExpensesScreen(
     BackHandler(enabled = state.busy) { }
     Scaffold(topBar = {
         DivideAiTopAppBar(
-            title = "Despesas",
-            onNavigateBack = { if (!state.busy) onBack() })
+            title = "Despesas", onNavigateBack = { if (!state.busy) onBack() })
     }) { padding ->
         Column(
             Modifier
@@ -50,13 +49,22 @@ fun ExpensesScreen(
                     onAction = onRetry
                 )
             }
-            DivideAiButton("Adicionar despesa", onClick = onAdd, enabled = !state.busy)
+            if (state.loaded) DivideAiDashboard {
+                Text("Total de despesas"); DivideAiDashboardMoney(
+                state.expenses.sumOf { it.amountInCents }); Text("${state.expenses.size} registros")
+            }
+            DivideAiButton(
+                "Adicionar despesa",
+                onClick = onAdd,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !state.busy
+            )
+            Text("Histórico de despesas", style = MaterialTheme.typography.titleLarge)
             if (state.loaded && state.expenses.isEmpty()) DivideAiEmptyState(
-                "Sem despesas",
-                "Registre a primeira despesa."
+                "Sem despesas", "Registre a primeira despesa."
             )
             var deleteId by remember { mutableStateOf<Long?>(null) }
-            state.expenses.forEach { expense ->
+            state.expenses.sortedByDescending { it.createdAt }.forEach { expense ->
                 DivideAiCard {
                     DivideAiExpenseItem(
                         expense.description,
@@ -64,10 +72,19 @@ fun ExpensesScreen(
                         expense.amountInCents,
                         onClick = { onEdit(expense.id) },
                         enabled = !state.busy
-                    ); TextButton(
-                    onClick = { deleteId = expense.id },
-                    enabled = !state.busy
-                ) { Text("Excluir") }
+                    )
+                    Text(
+                        expense.createdAt.toLocalDate().toString(),
+                        Modifier.padding(horizontal = MaterialTheme.spacing.large),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Row {
+                        TextButton(
+                            onClick = { onEdit(expense.id) }, enabled = !state.busy
+                        ) { Text("Editar") }; TextButton(
+                        onClick = { deleteId = expense.id }, enabled = !state.busy
+                    ) { Text("Excluir", color = MaterialTheme.colorScheme.error) }
+                    }
                 }
             }
             deleteId?.let { id ->

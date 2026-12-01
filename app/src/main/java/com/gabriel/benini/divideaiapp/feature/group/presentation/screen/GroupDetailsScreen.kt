@@ -28,6 +28,7 @@ fun GroupDetailsScreen(
     onRename: (String) -> Unit = {},
     onDelete: () -> Unit = {}
 ) {
+    var menu by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
@@ -63,12 +64,36 @@ fun GroupDetailsScreen(
         topBar = {
             DivideAiTopAppBar(
                 title = "Detalhes do grupo",
-                onNavigateBack = { if (!state.busy) onNavigateBack() })
+                onNavigateBack = { if (!state.busy) onNavigateBack() }, actions = {
+                    Box {
+                        TextButton(
+                            onClick = { menu = true },
+                            enabled = !state.busy && !state.isLoading && state.errorMessage == null
+                        ) {
+                            Text(
+                                "⋮",
+                                style = MaterialTheme.typography.headlineSmall
+                            )
+                        }; DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Editar grupo") },
+                            onClick = { menu = false; name = state.groupName; editing = true })
+                        DropdownMenuItem(text = {
+                            Text(
+                                "Excluir grupo",
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }, onClick = { menu = false; deleting = true })
+                    }
+                    }
+                })
         }
     ) { padding ->
-        Box(Modifier
-            .fillMaxSize()
-            .padding(padding)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
             val error = state.errorMessage
             when {
                 state.isLoading || state.busy -> DivideAiLoading(
@@ -98,31 +123,37 @@ fun GroupDetailsScreen(
                     }
                     Text(state.groupName, style = MaterialTheme.typography.headlineMedium)
                     Text(
-                        "${state.participantCount} participante(s)",
+                        "${state.participantCount} ${if (state.participantCount == 1) "participante" else "participantes"}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    DivideAiCard(modifier = Modifier.fillMaxWidth()) {
+                    DivideAiDashboard {
                         Column(
                             Modifier.padding(MaterialTheme.spacing.large),
                             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
                         ) {
-                            Text("Total de despesas", style = MaterialTheme.typography.titleMedium)
-                            DivideAiMoneyText(state.totalAmountInCents, size = MoneySize.Large)
+                            Text(
+                                "Seu saldo neste grupo",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            DivideAiDashboardMoney(state.balanceInCents)
+                            Text(if (state.balanceInCents > 0) "Você tem a receber" else if (state.balanceInCents < 0) "Você tem a pagar" else "Saldo equilibrado")
+                            HorizontalDivider()
+                            Text("Total de despesas")
+                            DivideAiDashboardMoney(state.totalAmountInCents, false)
                         }
                     }
-                    DivideAiBalanceCard(state.balanceInCents)
                     Text("Gerenciar grupo", style = MaterialTheme.typography.titleLarge)
                     DivideAiCard(modifier = Modifier.fillMaxWidth()) {
                         DivideAiListItem(
                             title = "Participantes",
-                            subtitle = "${state.participantCount} membro(s)",
+                            subtitle = "${state.participantCount} ${if (state.participantCount == 1) "membro" else "membros"}",
                             onClick = onNavigateToMembers
                         )
                         HorizontalDivider()
                         DivideAiListItem(
                             title = "Despesas",
-                            subtitle = "${state.expenseCount} despesa(s)",
+                            subtitle = "${state.expenseCount} ${if (state.expenseCount.toLong() == 1L) "despesa" else "despesas"}",
                             onClick = onNavigateToExpenses
                         )
                         HorizontalDivider()
@@ -130,15 +161,6 @@ fun GroupDetailsScreen(
                             title = "Fechar conta",
                             subtitle = "Calcular transferências",
                             onClick = onNavigateToSettlement
-                        )
-                    }
-                    TextButton(onClick = {
-                        name = state.groupName; editing = true
-                    }) { Text("Editar grupo") }
-                    TextButton(onClick = { deleting = true }) {
-                        Text(
-                            "Excluir grupo",
-                            color = MaterialTheme.colorScheme.error
                         )
                     }
                     DivideAiButton(
