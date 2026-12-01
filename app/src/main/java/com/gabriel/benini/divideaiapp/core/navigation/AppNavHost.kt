@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -16,6 +17,8 @@ import com.gabriel.benini.divideaiapp.core.session.presentation.viewmodel.Sessio
 import com.gabriel.benini.divideaiapp.feature.expense.presentation.screen.ExpensesScreen
 import com.gabriel.benini.divideaiapp.feature.group.presentation.screen.GroupDetailsScreen
 import com.gabriel.benini.divideaiapp.feature.home.presentation.screen.HomeScreen
+import com.gabriel.benini.divideaiapp.feature.home.presentation.viewmodel.HomeContract
+import com.gabriel.benini.divideaiapp.feature.home.presentation.viewmodel.HomeViewModel
 import com.gabriel.benini.divideaiapp.feature.user.presentation.screen.WelcomeScreen
 import com.gabriel.benini.divideaiapp.feature.user.presentation.viewmodel.WelcomeViewModel
 import kotlinx.coroutines.delay
@@ -96,13 +99,44 @@ fun AppNavHost(
         }
 
         composable<Route.Home> {
+
+            val homeViewModel: HomeViewModel = hiltViewModel()
+
+            val homeState by homeViewModel.uiState
+                .collectAsStateWithLifecycle()
+
+            val userId = sessionState.userId
+
+            LifecycleResumeEffect(userId) {
+
+                if (userId != null) {
+                    homeViewModel.onEvent(
+                        HomeContract.Event.Load(userId)
+                    )
+                }
+
+                onPauseOrDispose {}
+            }
+
             HomeScreen(
+                state = homeState,
+
+                onRetry = {
+                    userId?.let {
+                        homeViewModel.onEvent(
+                            HomeContract.Event.Load(it)
+                        )
+                    }
+                },
+
                 onNavigateToProfile = {
                     navController.navigate(Route.Profile)
                 },
+
                 onNavigateToCreateGroup = {
                     navController.navigate(Route.CreateGroup)
                 },
+
                 onNavigateToGroupDetails = { groupId ->
                     navController.navigate(
                         Route.GroupDetails(groupId)
