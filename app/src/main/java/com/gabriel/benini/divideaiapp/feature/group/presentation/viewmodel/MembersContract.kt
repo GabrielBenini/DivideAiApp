@@ -3,7 +3,7 @@ package com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel
 object MembersContract {
     data class State(
         val busy: Boolean = false,
-        val error: String? = null,
+        val error: Int? = null,
         val members: List<com.gabriel.benini.divideaiapp.feature.group.domain.model.GroupMember> = emptyList(),
         val users: List<com.gabriel.benini.divideaiapp.feature.user.domain.model.User> = emptyList(),
         val selected: Long? = null,

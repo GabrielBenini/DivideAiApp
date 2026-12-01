@@ -1,5 +1,7 @@
 package com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel
 
+import com.gabriel.benini.divideaiapp.R
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gabriel.benini.divideaiapp.feature.group.domain.usecase.CreateGroupUseCase
@@ -24,6 +26,7 @@ class CreateGroupViewModel @Inject constructor(
                 if (it.isLoading || it.isCompleted) it
                 else it.copy(name = event.name, nameError = null, errorMessage = null)
             }
+
             is CreateGroupContract.Event.Submit -> submit(event.userId)
         }
     }
@@ -33,11 +36,11 @@ class CreateGroupViewModel @Inject constructor(
         if (state.isLoading || state.isCompleted) return
         val name = state.name.trim()
         if (name.isBlank()) {
-            _uiState.update { it.copy(nameError = "Informe o nome do grupo.") }
+            _uiState.update { it.copy(nameError = R.string.ui_enter_the_group_name) }
             return
         }
         if (userId == null) {
-            _uiState.update { it.copy(errorMessage = "Sessão indisponível. Volte e tente novamente.") }
+            _uiState.update { it.copy(errorMessage = R.string.ui_session_unavailable_go_back_and_try_again) }
             return
         }
         _uiState.update { it.copy(isLoading = true, nameError = null, errorMessage = null) }
@@ -48,7 +51,7 @@ class CreateGroupViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(errorMessage = "Não foi possível confirmar a criação do grupo. Verifique seus grupos antes de tentar novamente.") }
+                _uiState.update { it.copy(errorMessage = R.string.ui_could_not_confirm_group_creation_check_your_groups_before_trying_again) }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }

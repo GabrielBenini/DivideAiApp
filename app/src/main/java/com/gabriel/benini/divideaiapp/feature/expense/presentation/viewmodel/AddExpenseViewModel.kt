@@ -1,5 +1,7 @@
 package com.gabriel.benini.divideaiapp.feature.expense.presentation.viewmodel
 
+import com.gabriel.benini.divideaiapp.R
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,7 +32,7 @@ class AddExpenseViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                update { it.copy(error = "Não foi possível concluir a operação. Verifique a conexão e os dados.") }
+                update { it.copy(error = R.string.ui_could_not_complete_the_operation_check_your_connection_and_data) }
             } finally {
                 update { it.copy(busy = false) }
             }
@@ -60,7 +62,7 @@ class AddExpenseViewModel @Inject constructor(
                 }.getOrNull();
                 val payer =
                     s.payer; if (!s.loaded || s.description.isBlank() || cents == null || cents <= 0 || payer == null || s.members.none { it.userId == payer }) {
-                    update { it.copy(error = "Informe descrição, valor positivo e pagador válido.") }; return
+                    update { it.copy(error = R.string.ui_enter_a_description_positive_amount_and_valid_payer) }; return
                 }; runTask {
                     createExpenseUseCase(
                         s.description.trim(),

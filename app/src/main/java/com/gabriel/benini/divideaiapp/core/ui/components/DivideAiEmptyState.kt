@@ -1,5 +1,8 @@
 package com.gabriel.benini.divideaiapp.core.ui.components
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -20,13 +23,19 @@ fun DivideAiEmptyState(
     onAction: (() -> Unit)? = null,
     icon: (@Composable () -> Unit)? = null
 ) {
-    Column(modifier = modifier.fillMaxWidth().padding(MaterialTheme.spacing.extraLarge),
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(MaterialTheme.spacing.extraLarge),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)) {
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
+    ) {
         icon?.invoke()
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Text(description, style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(
+            description, style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center
+        )
         if (actionLabel != null && onAction != null) {
             DivideAiButton(text = actionLabel, onClick = onAction)
         }
@@ -39,9 +48,17 @@ fun DivideAiEmptyState(
 private fun DivideAiEmptyStatePreview() {
     DivideAiAppTheme {
         Surface(color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxWidth().padding(MaterialTheme.spacing.large),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)) {
-                DivideAiEmptyState(title = "Nenhum grupo encontrado", description = "Crie um grupo para começar.", actionLabel = "Criar grupo", onAction = {})
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(MaterialTheme.spacing.large),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
+            ) {
+                DivideAiEmptyState(
+                    title = stringResource(R.string.ui_no_groups_found),
+                    description = stringResource(R.string.ui_create_a_group_to_get_started),
+                    actionLabel = stringResource(R.string.ui_create_group),
+                    onAction = {})
             }
         }
     }

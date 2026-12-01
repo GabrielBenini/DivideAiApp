@@ -1,5 +1,8 @@
 package com.gabriel.benini.divideaiapp.feature.user.presentation.screen
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+
 import com.gabriel.benini.divideaiapp.core.ui.components.DivideAiLogo
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.*
@@ -48,7 +51,7 @@ fun WelcomeScreen(
             DivideAiLogo()
             Spacer(Modifier.height(spacing.medium))
             Text(
-                "DivideAí",
+                stringResource(R.string.ui_divideai),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -59,21 +62,24 @@ fun WelcomeScreen(
                     .fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(spacing.large)
             ) {
-                Text("Dividir ficou mais fácil.", style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    "Divida despesas com amigos de forma simples, rápida e organizada.",
+                    stringResource(R.string.ui_splitting_expenses_made_easy),
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                Text(
+                    stringResource(R.string.ui_split_expenses_with_friends_quickly_and_easily),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 DivideAiTextField(
                     value = state.name,
                     onValueChange = { onEvent(WelcomeContract.Event.NameChanged(it)) },
-                    label = "Seu nome",
-                    placeholder = "Como podemos te chamar?",
+                    label = stringResource(R.string.ui_your_name),
+                    placeholder = stringResource(R.string.ui_what_should_we_call_you),
                     modifier = Modifier.fillMaxWidth(),
                     enabled = canSubmit && state.pendingUserId == null,
                     isError = state.nameError != null,
-                    supportingText = state.nameError,
+                    supportingText = state.nameError?.let { stringResource(it) },
                     leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done
@@ -82,13 +88,15 @@ fun WelcomeScreen(
                 )
                 state.errorMessage?.let {
                     Text(
-                        it,
+                        stringResource(it),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
                 DivideAiButton(
-                    text = if (state.pendingUserId != null) "Tentar novamente" else "Começar",
+                    text = if (state.pendingUserId != null) stringResource(R.string.ui_try_again) else stringResource(
+                        R.string.ui_get_started
+                    ),
                     onClick = submit,
                     modifier = Modifier.fillMaxWidth(),
                     enabled = canSubmit,
@@ -97,7 +105,7 @@ fun WelcomeScreen(
             }
             Spacer(Modifier.height(spacing.xxLarge))
             Text(
-                "Compartilhe momentos, divida gastos.",
+                stringResource(R.string.ui_share_moments_split_expenses),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -116,7 +124,11 @@ private fun WelcomePreview() {
 @Preview(name = "Erro", showBackground = true)
 @Composable
 private fun WelcomeErrorPreview() {
-    DivideAiAppTheme { WelcomeScreen(WelcomeContract.State(nameError = "Informe seu nome."), {}) }
+    DivideAiAppTheme {
+        WelcomeScreen(
+            WelcomeContract.State(nameError = R.string.ui_enter_your_name),
+            {})
+    }
 }
 
 @Preview(name = "Loading", showBackground = true)
@@ -136,7 +148,7 @@ private fun WelcomeRetryPreview() {
             WelcomeContract.State(
                 name = "Mariana",
                 pendingUserId = 1L,
-                errorMessage = "Não foi possível salvar a sessão."
+                errorMessage = R.string.ui_could_not_save_the_session
             ), {})
     }
 }

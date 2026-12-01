@@ -10,8 +10,8 @@ object GroupDetailsContract {
         val balanceInCents: Long = 0,
         val busy: Boolean = false,
         val deleted: Boolean = false,
-        val mutationError: String? = null,
-        val errorMessage: String? = null
+        val mutationError: Int? = null,
+        val errorMessage: Int? = null
     )
     sealed interface Event {
         data class Rename(val groupId: Long, val name: String) : Event

@@ -1,5 +1,7 @@
 package com.gabriel.benini.divideaiapp.feature.user.presentation.viewmodel
 
+import com.gabriel.benini.divideaiapp.R
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,7 +33,7 @@ class ProfileViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                update { it.copy(error = "Não foi possível concluir a operação. Verifique a conexão e os dados.") }
+                update { it.copy(error = R.string.ui_could_not_complete_the_operation_check_your_connection_and_data) }
             } finally {
                 update { it.copy(busy = false) }
             }
@@ -55,7 +57,7 @@ class ProfileViewModel @Inject constructor(
             )
         }; is Event.Save -> {
             val name = _uiState.value.name.trim(); if (name.isBlank()) {
-                update { it.copy(error = "Informe seu nome.") }; return
+                update { it.copy(error = R.string.ui_enter_your_name) }; return
             }; runTask {
                 updateUserUseCase(event.id, name); update {
                 it.copy(

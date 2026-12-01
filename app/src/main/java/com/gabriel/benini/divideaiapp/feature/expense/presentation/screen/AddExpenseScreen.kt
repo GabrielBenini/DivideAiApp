@@ -1,5 +1,8 @@
 package com.gabriel.benini.divideaiapp.feature.expense.presentation.screen
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -27,7 +30,7 @@ fun AddExpenseScreen(
     BackHandler(enabled = state.busy) { }
     Scaffold(topBar = {
         DivideAiTopAppBar(
-            title = "Adicionar despesa",
+            title = stringResource(R.string.ui_add_expense),
             onNavigateBack = { if (!state.busy) onBack() })
     }) { padding ->
         Column(
@@ -39,12 +42,12 @@ fun AddExpenseScreen(
                 .padding(MaterialTheme.spacing.large),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
         ) {
-            if (state.busy) DivideAiLoading(message = "Aguarde...")
+            if (state.busy) DivideAiLoading(message = stringResource(R.string.ui_please_wait))
             state.error?.let {
                 DivideAiErrorState(
-                    title = "Algo deu errado",
-                    description = it,
-                    actionLabel = "Atualizar dados",
+                    title = stringResource(R.string.ui_something_went_wrong),
+                    description = stringResource(it),
+                    actionLabel = stringResource(R.string.ui_refresh_data),
                     onAction = onRetry
                 )
             }

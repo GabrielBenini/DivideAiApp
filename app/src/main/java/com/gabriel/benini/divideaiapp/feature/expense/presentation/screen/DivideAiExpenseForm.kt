@@ -1,5 +1,8 @@
 package com.gabriel.benini.divideaiapp.feature.expense.presentation.screen
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -25,7 +28,10 @@ internal fun DivideAiExpenseForm(
     onSave: () -> Unit
 ) {
     DivideAiDashboard {
-        Text("Valor da despesa", style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.ui_expense_amount),
+            style = MaterialTheme.typography.titleMedium
+        )
         Text(
             if (amount.isBlank()) "R$ 0,00" else "R$ $amount",
             style = MaterialTheme.typography.headlineLarge
@@ -34,18 +40,18 @@ internal fun DivideAiExpenseForm(
     DivideAiTextField(
         amount,
         onAmount,
-        "Valor (R$)",
+        stringResource(R.string.ui_amount_brl),
         modifier = Modifier.fillMaxWidth(),
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
     )
-    Text("Detalhes da despesa", style = MaterialTheme.typography.titleLarge)
+    Text(stringResource(R.string.ui_expense_details), style = MaterialTheme.typography.titleLarge)
     DivideAiTextField(
         description,
         onDescription,
-        "Descrição",
+        stringResource(R.string.ui_description),
         modifier = Modifier.fillMaxWidth(),
-        placeholder = "Ex.: Jantar",
+        placeholder = stringResource(R.string.ui_e_g_dinner),
         enabled = enabled
     )
     DivideAiDropdown(
@@ -53,12 +59,12 @@ internal fun DivideAiExpenseForm(
         selectedOption = members.firstOrNull { it.userId == payer },
         onOptionSelected = { onPayer(it.userId) },
         optionLabel = { it.userName },
-        label = "Quem pagou?",
+        label = stringResource(R.string.ui_who_paid),
         enabled = enabled
     )
-    DivideAiInfoCard("A despesa será dividida igualmente entre os participantes do grupo.")
+    DivideAiInfoCard(stringResource(R.string.ui_the_expense_will_be_split_equally_among_group_participants))
     DivideAiButton(
-        if (editing) "Salvar alterações" else "Salvar despesa",
+        if (editing) stringResource(R.string.ui_save_changes) else stringResource(R.string.ui_save_expense),
         onSave,
         modifier = Modifier.fillMaxWidth(),
         enabled = canSave,

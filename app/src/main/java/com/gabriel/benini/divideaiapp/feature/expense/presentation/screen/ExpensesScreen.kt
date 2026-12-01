@@ -1,5 +1,9 @@
 package com.gabriel.benini.divideaiapp.feature.expense.presentation.screen
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -41,7 +45,7 @@ fun ExpensesScreen(
     Scaffold(
         topBar = {
             DivideAiTopAppBar(
-                title = "Despesas",
+                title = stringResource(R.string.ui_expenses),
                 onNavigateBack = {
                     if (!state.busy) onBack()
                 }
@@ -62,15 +66,15 @@ fun ExpensesScreen(
         ) {
             if (state.busy) {
                 DivideAiLoading(
-                    message = "Aguarde..."
+                    message = stringResource(R.string.ui_please_wait)
                 )
             }
 
             state.error?.let { error ->
                 DivideAiErrorState(
-                    title = "Algo deu errado",
-                    description = error,
-                    actionLabel = "Atualizar dados",
+                    title = stringResource(R.string.ui_something_went_wrong),
+                    description = stringResource(error),
+                    actionLabel = stringResource(R.string.ui_refresh_data),
                     onAction = onRetry
                 )
             }
@@ -79,7 +83,7 @@ fun ExpensesScreen(
                 val count = state.expenses.size
 
                 DivideAiDashboard {
-                    Text("Total de despesas")
+                    Text(stringResource(R.string.ui_total_expenses))
 
                     DivideAiDashboardMoney(
                         state.expenses.sumOf {
@@ -88,18 +92,18 @@ fun ExpensesScreen(
                     )
 
                     Text(
-                        text = if (count == 1) {
-                            "1 despesa registrada"
-                        } else {
-                            "$count despesas registradas"
-                        },
+                        text = pluralStringResource(
+                            R.plurals.registered_expenses,
+                            count.toInt(),
+                            count
+                        ),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
             }
 
             DivideAiButton(
-                text = "Adicionar despesa",
+                text = stringResource(R.string.ui_add_expense),
                 onClick = onAdd,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !state.busy,
@@ -112,14 +116,14 @@ fun ExpensesScreen(
             )
 
             Text(
-                text = "Histórico de despesas",
+                text = stringResource(R.string.ui_expense_history),
                 style = MaterialTheme.typography.titleLarge
             )
 
             if (state.loaded && state.expenses.isEmpty()) {
                 DivideAiEmptyState(
-                    "Sem despesas",
-                    "Registre a primeira despesa."
+                    stringResource(R.string.ui_no_expenses),
+                    stringResource(R.string.ui_record_your_first_expense)
                 )
             }
 
@@ -178,7 +182,7 @@ fun ExpensesScreen(
                                         Modifier.width(spacing.small)
                                     )
 
-                                    Text("Editar")
+                                    Text(stringResource(R.string.ui_edit))
                                 }
 
                                 TextButton(
@@ -202,7 +206,7 @@ fun ExpensesScreen(
                                         Modifier.width(spacing.small)
                                     )
 
-                                    Text("Excluir")
+                                    Text(stringResource(R.string.ui_delete))
                                 }
                             }
                         }
@@ -213,9 +217,9 @@ fun ExpensesScreen(
 
     deleteId?.let { id ->
         DivideAiDialog(
-            "Excluir despesa?",
-            "Esta ação não pode ser desfeita.",
-            "Excluir",
+            stringResource(R.string.ui_delete_expense),
+            stringResource(R.string.ui_this_action_cannot_be_undone),
+            stringResource(R.string.ui_delete),
             {
                 deleteId = null
 

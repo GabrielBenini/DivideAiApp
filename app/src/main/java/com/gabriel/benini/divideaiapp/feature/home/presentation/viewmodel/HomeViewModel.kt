@@ -1,5 +1,7 @@
 package com.gabriel.benini.divideaiapp.feature.home.presentation.viewmodel
 
+import com.gabriel.benini.divideaiapp.R
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gabriel.benini.divideaiapp.feature.user.domain.usecase.GetUserByIdUseCase
@@ -42,13 +44,22 @@ class HomeViewModel @Inject constructor(
                         async {
                             semaphore.withPermit {
                                 val balance = getGroupBalance(group.id)
-                                val participant = balance.participants.firstOrNull { it.userId == userId }
-                                    ?: error("Participante não encontrado no grupo")
-                                HomeContract.GroupItem(group.id, group.name, participant.balanceInCents)
+                                val participant =
+                                    balance.participants.firstOrNull { it.userId == userId }
+                                        ?: error("Participante não encontrado no grupo")
+                                HomeContract.GroupItem(
+                                    group.id,
+                                    group.name,
+                                    participant.balanceInCents
+                                )
                             }
                         }
                     }.awaitAll()
-                    HomeContract.State(isLoading = false, userName = user.await().name, groups = items)
+                    HomeContract.State(
+                        isLoading = false,
+                        userName = user.await().name,
+                        groups = items
+                    )
                 }
                 ensureActive()
                 _uiState.value = result
@@ -56,8 +67,10 @@ class HomeViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 ensureActive()
-                _uiState.value = HomeContract.State(isLoading = false,
-                    errorMessage = "Não foi possível carregar seus dados. Tente novamente.")
+                _uiState.value = HomeContract.State(
+                    isLoading = false,
+                    errorMessage = R.string.ui_could_not_load_your_data_try_again
+                )
             }
         }
     }

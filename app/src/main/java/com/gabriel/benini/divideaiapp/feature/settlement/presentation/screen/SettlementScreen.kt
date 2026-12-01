@@ -1,14 +1,16 @@
 package com.gabriel.benini.divideaiapp.feature.settlement.presentation.screen
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import android.content.res.Configuration
 import com.gabriel.benini.divideaiapp.core.ui.components.*
@@ -26,7 +28,7 @@ fun SettlementScreen(
     BackHandler(enabled = state.busy) { }
     Scaffold(topBar = {
         DivideAiTopAppBar(
-            title = "Fechar conta",
+            title = stringResource(R.string.ui_settle_up),
             onNavigateBack = { if (!state.busy) onBack() })
     }) { padding ->
         Column(
@@ -38,45 +40,72 @@ fun SettlementScreen(
                 .padding(MaterialTheme.spacing.large),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
         ) {
-            if (state.busy) DivideAiLoading(message = "Aguarde...")
+            if (state.busy) DivideAiLoading(message = stringResource(R.string.ui_please_wait))
             state.error?.let {
                 DivideAiErrorState(
-                    title = "Algo deu errado",
-                    description = it,
-                    actionLabel = "Atualizar dados",
+                    title = stringResource(R.string.ui_something_went_wrong),
+                    description = stringResource(it),
+                    actionLabel = stringResource(R.string.ui_refresh_data),
                     onAction = onRetry
                 )
             }
             state.settlement?.let { result ->
                 val context = androidx.compose.ui.platform.LocalContext.current
-                val shareText = buildString {
-                    appendLine("DivideAí · ${result.groupName}")
-                    appendLine("Total: ${divideAiCurrency(result.totalAmountInCents)}")
-                    result.transfers.forEach {
-                        appendLine(
-                            "${it.fromUserName} paga ${
-                                divideAiCurrency(
-                                    it.amountInCents
-                                )
-                            } a ${it.toUserName}"
-                        )
-                    }
-                    append("Sugestões de acerto; nenhum pagamento realizado.")
+                val shareTitle = stringResource(R.string.share_title, result.groupName)
+                val shareTotal =
+                    stringResource(R.string.total, divideAiCurrency(result.totalAmountInCents))
+                val shareDisclaimer =
+                    stringResource(R.string.ui_suggested_settlements_no_payments_made)
+                val shareChooserTitle = stringResource(R.string.ui_share_summary)
+                val clipboardLabel = stringResource(R.string.ui_divideai)
+                val transferTexts = result.transfers.map { transfer ->
+                    stringResource(
+                        R.string.transfer,
+                        transfer.fromUserName,
+                        divideAiCurrency(transfer.amountInCents),
+                        transfer.toUserName
+                    )
                 }
-                Text("Vamos acertar as contas!", style = MaterialTheme.typography.headlineMedium)
+                val shareText = buildString {
+                    appendLine(shareTitle)
+                    appendLine(shareTotal)
+                    transferTexts.forEach { appendLine(it) }
+                    append(shareDisclaimer)
+                }
+                Text(
+                    stringResource(R.string.ui_let_s_settle_up),
+                    style = MaterialTheme.typography.headlineMedium
+                )
                 Text(result.groupName, style = MaterialTheme.typography.bodyLarge)
                 DivideAiDashboard {
-                    Text("Total compartilhado")
+                    Text(stringResource(R.string.ui_total_shared))
                     DivideAiDashboardMoney(result.totalAmountInCents)
                     HorizontalDivider()
-                    Text("${result.participants.size} participantes · ${result.transfers.size} transferências sugeridas")
+                    Text(
+                        stringResource(
+                            R.string.settlement_counts,
+                            pluralStringResource(
+                                R.plurals.participants,
+                                result.participants.size,
+                                result.participants.size
+                            ),
+                            pluralStringResource(
+                                R.plurals.transfers,
+                                result.transfers.size,
+                                result.transfers.size
+                            )
+                        )
+                    )
                 }
-                Text("Quem paga para quem?", style = MaterialTheme.typography.titleLarge)
-                if (result.transfers.isEmpty()) DivideAiEmptyState(
-                    "Tudo em dia!",
-                    "Não há transferências necessárias."
+                Text(
+                    stringResource(R.string.ui_who_pays_whom),
+                    style = MaterialTheme.typography.titleLarge
                 )
-                result.transfers.forEach { transfer ->
+                if (result.transfers.isEmpty()) DivideAiEmptyState(
+                    stringResource(R.string.ui_all_settled),
+                    stringResource(R.string.ui_no_transfers_needed)
+                )
+                result.transfers.forEachIndexed { index, transfer ->
                     DivideAiCard(
                         modifier = Modifier.fillMaxWidth(),
                         variant = CardVariant.Outlined
@@ -96,7 +125,7 @@ fun SettlementScreen(
                                         .padding(horizontal = MaterialTheme.spacing.small)
                                 ) {
                                     Text(transfer.fromUserName); Text(
-                                    "Paga",
+                                    stringResource(R.string.ui_pays),
                                     color = MaterialTheme.colorScheme.error
                                 )
                                 }
@@ -117,7 +146,7 @@ fun SettlementScreen(
                                         .padding(horizontal = MaterialTheme.spacing.small)
                                 ) {
                                     Text(transfer.toUserName); Text(
-                                    "Recebe",
+                                    stringResource(R.string.ui_receives),
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 }
@@ -128,15 +157,18 @@ fun SettlementScreen(
                                     context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                 clipboard.setPrimaryClip(
                                     android.content.ClipData.newPlainText(
-                                        "DivideAí",
-                                        "${transfer.fromUserName} paga ${divideAiCurrency(transfer.amountInCents)} a ${transfer.toUserName}"
+                                        clipboardLabel,
+                                        transferTexts[index]
                                     )
                                 )
-                            }) { Text("Copiar transferência") }
+                            }) { Text(stringResource(R.string.ui_copy_transfer)) }
                         }
                     }
                 }
-                Text("Resumo dos participantes", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    stringResource(R.string.ui_participant_summary),
+                    style = MaterialTheme.typography.titleLarge
+                )
                 result.participants.forEach { participant ->
                     DivideAiCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -161,15 +193,29 @@ fun SettlementScreen(
                                     participant.balanceInCents > 0 -> MoneyTone.Positive; participant.balanceInCents < 0 -> MoneyTone.Negative; else -> MoneyTone.Neutral
                                 }
                             )
-                            Text(if (participant.balanceInCents > 0) "Tem a receber" else if (participant.balanceInCents < 0) "Tem a pagar" else "Saldo equilibrado")
+                            Text(
+                                if (participant.balanceInCents > 0) stringResource(R.string.ui_to_receive_alt) else if (participant.balanceInCents < 0) stringResource(
+                                    R.string.ui_to_pay_alt
+                                ) else stringResource(R.string.ui_balanced)
+                            )
                             HorizontalDivider()
-                            Text("Total pago: ${divideAiCurrency(participant.totalPaidInCents)}")
-                            Text("Parte individual: ${divideAiCurrency(participant.shareAmountInCents)}")
+                            Text(
+                                stringResource(
+                                    R.string.total_paid,
+                                    divideAiCurrency(participant.totalPaidInCents)
+                                )
+                            )
+                            Text(
+                                stringResource(
+                                    R.string.individual_share,
+                                    divideAiCurrency(participant.shareAmountInCents)
+                                )
+                            )
                         }
                     }
                 }
-                DivideAiInfoCard("As transferências são sugestões de acerto. Nenhum pagamento é realizado pelo aplicativo.")
-                DivideAiButton("Compartilhar resumo", onClick = {
+                DivideAiInfoCard(stringResource(R.string.ui_transfers_are_suggestions_only_the_app_does_not_make_payments))
+                DivideAiButton(stringResource(R.string.ui_share_summary), onClick = {
                     val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                         type = "text/plain"; putExtra(
                         android.content.Intent.EXTRA_TEXT,
@@ -179,7 +225,7 @@ fun SettlementScreen(
                     context.startActivity(
                         android.content.Intent.createChooser(
                             intent,
-                            "Compartilhar resumo"
+                            shareChooserTitle
                         )
                     )
                 }, modifier = Modifier.fillMaxWidth())

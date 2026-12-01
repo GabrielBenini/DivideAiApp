@@ -1,5 +1,7 @@
 package com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel
 
+import com.gabriel.benini.divideaiapp.R
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gabriel.benini.divideaiapp.feature.settlement.domain.usecase.GetGroupBalanceUseCase
@@ -50,7 +52,7 @@ class GroupDetailsViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 _uiState.value =
-                    current.copy(mutationError = "Não foi possível confirmar a alteração. Atualize antes de tentar novamente.")
+                    current.copy(mutationError = R.string.ui_could_not_confirm_the_change_refresh_before_trying_again)
             } finally {
                 _uiState.value = _uiState.value.copy(busy = false)
             }
@@ -86,7 +88,7 @@ class GroupDetailsViewModel @Inject constructor(
                 ensureActive()
                 _uiState.value = GroupDetailsContract.State(
                     isLoading = false,
-                    errorMessage = "Não foi possível carregar o grupo. Tente novamente."
+                    errorMessage = R.string.ui_could_not_load_the_group_try_again
                 )
             }
         }

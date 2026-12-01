@@ -3,7 +3,7 @@ package com.gabriel.benini.divideaiapp.feature.user.presentation.viewmodel
 object ProfileContract {
     data class State(
         val busy: Boolean = false,
-        val error: String? = null,
+        val error: Int? = null,
         val name: String = "",
         val loaded: Boolean = false,
         val saved: Boolean = false

@@ -3,7 +3,7 @@ package com.gabriel.benini.divideaiapp.feature.expense.presentation.viewmodel
 object AddExpenseContract {
     data class State(
         val busy: Boolean = false,
-        val error: String? = null,
+        val error: Int? = null,
         val description: String = "",
         val amount: String = "",
         val payer: Long? = null,

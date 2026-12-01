@@ -1,5 +1,8 @@
 package com.gabriel.benini.divideaiapp.core.ui.components
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,7 +54,7 @@ fun DivideAiTopAppBar(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Voltar"
+                        contentDescription = stringResource(R.string.ui_back)
                     )
                 }
             }
@@ -90,29 +93,29 @@ private fun DivideAiTopAppBarPreview() {
             ) {
 
                 DivideAiTopAppBar(
-                    title = "Meus grupos"
+                    title = stringResource(R.string.ui_my_groups)
                 )
 
                 DivideAiTopAppBar(
-                    title = "Adicionar despesa",
+                    title = stringResource(R.string.ui_add_expense),
                     onNavigateBack = {}
                 )
 
                 DivideAiTopAppBar(
-                    title = "Detalhes do grupo",
+                    title = stringResource(R.string.ui_group_details),
                     onNavigateBack = {},
                     actions = {
                         IconButton(onClick = {}) {
                             Icon(
                                 imageVector = Icons.Outlined.Edit,
-                                contentDescription = "Editar"
+                                contentDescription = stringResource(R.string.ui_edit)
                             )
                         }
 
                         IconButton(onClick = {}) {
                             Icon(
                                 imageVector = Icons.Outlined.Delete,
-                                contentDescription = "Excluir"
+                                contentDescription = stringResource(R.string.ui_delete)
                             )
                         }
                     }

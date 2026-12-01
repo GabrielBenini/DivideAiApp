@@ -1,5 +1,9 @@
 package com.gabriel.benini.divideaiapp.feature.home.presentation.screen
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,7 +35,7 @@ fun HomeScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             DivideAiTopAppBar(
-                title = "DivideAí", actions = {
+                title = stringResource(R.string.ui_divideai), actions = {
                     IconButton(onClick = onNavigateToProfile) {
                         DivideAiAvatar(state.userName)
                     }
@@ -40,7 +44,8 @@ fun HomeScreen(
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.background) {
                 DivideAiButton(
-                    text = "Criar grupo", onClick = onNavigateToCreateGroup,
+                    text = stringResource(R.string.ui_create_group),
+                    onClick = onNavigateToCreateGroup,
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
@@ -56,7 +61,7 @@ fun HomeScreen(
                     .padding(padding),
                 contentAlignment = Alignment.Center
             ) {
-                DivideAiLoading(message = "Carregando seus grupos...")
+                DivideAiLoading(message = stringResource(R.string.ui_loading_your_groups))
             }
 
             state.errorMessage != null -> Box(
@@ -66,8 +71,10 @@ fun HomeScreen(
                 contentAlignment = Alignment.Center
             ) {
                 DivideAiErrorState(
-                    title = "Não foi possível carregar a Home", description = state.errorMessage,
-                    actionLabel = "Tentar novamente", onAction = onRetry
+                    title = stringResource(R.string.ui_could_not_load_home),
+                    description = stringResource(state.errorMessage),
+                    actionLabel = stringResource(R.string.ui_try_again),
+                    onAction = onRetry
                 )
             }
 
@@ -81,11 +88,11 @@ fun HomeScreen(
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(spacing.extraSmall)) {
                         Text(
-                            "Olá, ${state.userName}!",
+                            stringResource(R.string.greeting, state.userName),
                             style = MaterialTheme.typography.headlineSmall
                         )
                         Text(
-                            "Organize suas despesas compartilhadas.",
+                            stringResource(R.string.ui_organize_your_shared_expenses),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -97,9 +104,16 @@ fun HomeScreen(
                         Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Meus grupos", style = MaterialTheme.typography.titleLarge)
                         Text(
-                            "${state.groups.size} ${if (state.groups.size == 1) "grupo" else "grupos"}",
+                            stringResource(R.string.ui_my_groups),
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Text(
+                            pluralStringResource(
+                                R.plurals.groups,
+                                state.groups.size.toInt(),
+                                state.groups.size
+                            ),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -107,8 +121,8 @@ fun HomeScreen(
                 if (state.groups.isEmpty()) {
                     item {
                         DivideAiEmptyState(
-                            title = "Nenhum grupo encontrado",
-                            description = "Crie um grupo para começar."
+                            title = stringResource(R.string.ui_no_groups_found),
+                            description = stringResource(R.string.ui_create_a_group_to_get_started)
                         )
                     }
                 }
@@ -119,7 +133,9 @@ fun HomeScreen(
                     ) {
                         DivideAiListItem(
                             title = group.name, subtitle = when {
-                                group.balanceInCents > 0 -> "A receber"; group.balanceInCents < 0 -> "A pagar"; else -> "Sem saldo pendente"
+                                group.balanceInCents > 0 -> stringResource(R.string.ui_to_receive); group.balanceInCents < 0 -> stringResource(
+                                    R.string.ui_to_pay
+                                ); else -> stringResource(R.string.ui_no_outstanding_balance)
                             },
                             leadingContent = { DivideAiAvatar(group.name) },
                             onClick = { onNavigateToGroupDetails(group.id) },
@@ -147,7 +163,10 @@ private fun HomeBalance(state: HomeContract.State) {
                 .padding(spacing.large),
             verticalArrangement = Arrangement.spacedBy(spacing.medium)
         ) {
-            Text("Seu saldo geral", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.ui_your_overall_balance),
+                style = MaterialTheme.typography.titleMedium
+            )
             DivideAiDashboardMoney(state.totalBalance)
             HorizontalDivider()
             Row(
@@ -155,11 +174,17 @@ private fun HomeBalance(state: HomeContract.State) {
                 horizontalArrangement = Arrangement.spacedBy(spacing.medium)
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("A receber", style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        stringResource(R.string.ui_to_receive),
+                        style = MaterialTheme.typography.labelMedium
+                    )
                     DivideAiDashboardMoney(state.totalToReceive, false)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("A pagar", style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        stringResource(R.string.ui_to_pay),
+                        style = MaterialTheme.typography.labelMedium
+                    )
                     DivideAiDashboardMoney(state.totalToPay, false)
                 }
             }
@@ -202,4 +227,4 @@ private fun HomeLoadingPreview() = HomePreviewContent(HomeContract.State())
 @Preview(showBackground = true)
 @Composable
 private fun HomeErrorPreview() =
-    HomePreviewContent(HomeContract.State(false, errorMessage = "Verifique sua conexão."))
+    HomePreviewContent(HomeContract.State(false, errorMessage = R.string.ui_check_your_connection))

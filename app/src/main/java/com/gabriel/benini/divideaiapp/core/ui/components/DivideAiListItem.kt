@@ -1,5 +1,8 @@
 package com.gabriel.benini.divideaiapp.core.ui.components
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+
 import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -56,7 +59,7 @@ private fun DivideAiListItemPreview() {
                 var clicks by remember { mutableIntStateOf(0) }
                 DivideAiListItem(
                     "Pedro Silva",
-                    subtitle = "Participante",
+                    subtitle = stringResource(R.string.ui_participant),
                     leadingContent = { Text("PS") })
                 DivideAiListItem(
                     "Supermercado",

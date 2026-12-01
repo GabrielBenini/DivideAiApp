@@ -1,5 +1,9 @@
 package com.gabriel.benini.divideaiapp.feature.group.presentation.screen
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -35,25 +39,31 @@ fun GroupDetailsScreen(
     BackHandler(enabled = state.busy) {}
     if (editing) AlertDialog(
         onDismissRequest = { editing = false },
-        title = { Text("Editar grupo") },
+        title = { Text(stringResource(R.string.ui_edit_group)) },
         text = {
             DivideAiTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = "Nome do grupo"
+                label = stringResource(R.string.ui_group_name)
             )
         },
         confirmButton = {
             TextButton(
                 enabled = name.isNotBlank(),
-                onClick = { editing = false; onRename(name) }) { Text("Salvar") }
+                onClick = {
+                    editing = false; onRename(name)
+                }) { Text(stringResource(R.string.ui_save)) }
         },
-        dismissButton = { TextButton(onClick = { editing = false }) { Text("Cancelar") } }
+        dismissButton = {
+            TextButton(onClick = {
+                editing = false
+            }) { Text(stringResource(R.string.ui_cancel)) }
+        }
     )
     if (deleting) DivideAiDialog(
-        title = "Excluir grupo?",
-        message = "Esta ação é irreversível e pode excluir as despesas e participantes associados.",
-        confirmLabel = "Excluir",
+        title = stringResource(R.string.ui_delete_group),
+        message = stringResource(R.string.ui_this_action_cannot_be_undone_and_may_delete_associated_expenses_and_participants),
+        confirmLabel = stringResource(R.string.ui_delete),
         onConfirm = { deleting = false; onDelete() },
         onDismiss = { deleting = false },
         isDestructive = true
@@ -63,7 +73,7 @@ fun GroupDetailsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             DivideAiTopAppBar(
-                title = "Detalhes do grupo",
+                title = stringResource(R.string.ui_group_details),
                 onNavigateBack = { if (!state.busy) onNavigateBack() }, actions = {
                     Box {
                         TextButton(
@@ -76,11 +86,11 @@ fun GroupDetailsScreen(
                             )
                         }; DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(
-                            text = { Text("Editar grupo") },
+                            text = { Text(stringResource(R.string.ui_edit_group)) },
                             onClick = { menu = false; name = state.groupName; editing = true })
                         DropdownMenuItem(text = {
                             Text(
-                                "Excluir grupo",
+                                stringResource(R.string.ui_delete_group_alt),
                                 color = MaterialTheme.colorScheme.error
                             )
                         }, onClick = { menu = false; deleting = true })
@@ -98,14 +108,14 @@ fun GroupDetailsScreen(
             when {
                 state.isLoading || state.busy -> DivideAiLoading(
                     Modifier.align(Alignment.Center),
-                    "Carregando grupo..."
+                    stringResource(R.string.ui_loading_group)
                 )
 
                 error != null -> DivideAiErrorState(
-                    title = "Não foi possível carregar o grupo",
-                    description = error,
+                    title = stringResource(R.string.ui_could_not_load_group),
+                    description = stringResource(error),
                     modifier = Modifier.align(Alignment.Center),
-                    actionLabel = "Tentar novamente", onAction = onRetry
+                    actionLabel = stringResource(R.string.ui_try_again), onAction = onRetry
                 )
 
                 else -> Column(
@@ -117,13 +127,17 @@ fun GroupDetailsScreen(
                 ) {
                     state.mutationError?.let {
                         Text(
-                            it,
+                            stringResource(it),
                             color = MaterialTheme.colorScheme.error
-                        ); TextButton(onClick = onRetry) { Text("Atualizar") }
+                        ); TextButton(onClick = onRetry) { Text(stringResource(R.string.ui_refresh)) }
                     }
                     Text(state.groupName, style = MaterialTheme.typography.headlineMedium)
                     Text(
-                        "${state.participantCount} ${if (state.participantCount == 1) "participante" else "participantes"}",
+                        pluralStringResource(
+                            R.plurals.participants,
+                            state.participantCount.toInt(),
+                            state.participantCount
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -133,38 +147,54 @@ fun GroupDetailsScreen(
                             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
                         ) {
                             Text(
-                                "Seu saldo neste grupo",
+                                stringResource(R.string.ui_your_balance_in_this_group),
                                 style = MaterialTheme.typography.titleMedium
                             )
                             DivideAiDashboardMoney(state.balanceInCents)
-                            Text(if (state.balanceInCents > 0) "Você tem a receber" else if (state.balanceInCents < 0) "Você tem a pagar" else "Saldo equilibrado")
+                            Text(
+                                if (state.balanceInCents > 0) stringResource(R.string.ui_you_are_owed_money) else if (state.balanceInCents < 0) stringResource(
+                                    R.string.ui_you_owe_money
+                                ) else stringResource(R.string.ui_balanced)
+                            )
                             HorizontalDivider()
-                            Text("Total de despesas")
+                            Text(stringResource(R.string.ui_total_expenses))
                             DivideAiDashboardMoney(state.totalAmountInCents, false)
                         }
                     }
-                    Text("Gerenciar grupo", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        stringResource(R.string.ui_manage_group),
+                        style = MaterialTheme.typography.titleLarge
+                    )
                     DivideAiCard(modifier = Modifier.fillMaxWidth()) {
                         DivideAiListItem(
-                            title = "Participantes",
-                            subtitle = "${state.participantCount} ${if (state.participantCount == 1) "membro" else "membros"}",
+                            title = stringResource(R.string.ui_participants),
+                            subtitle = pluralStringResource(
+                                R.plurals.members,
+                                state.participantCount.toInt(),
+                                state.participantCount
+                            ),
                             onClick = onNavigateToMembers
                         )
                         HorizontalDivider()
                         DivideAiListItem(
-                            title = "Despesas",
-                            subtitle = "${state.expenseCount} ${if (state.expenseCount.toLong() == 1L) "despesa" else "despesas"}",
+                            title = stringResource(R.string.ui_expenses),
+                            subtitle = pluralStringResource(
+                                R.plurals.expenses,
+                                state.expenseCount.toInt(),
+                                state.expenseCount
+                            ),
                             onClick = onNavigateToExpenses
                         )
                         HorizontalDivider()
                         DivideAiListItem(
-                            title = "Fechar conta",
-                            subtitle = "Calcular transferências",
+                            title = stringResource(R.string.ui_settle_up),
+                            subtitle = stringResource(R.string.ui_calculate_transfers),
                             onClick = onNavigateToSettlement
                         )
                     }
                     DivideAiButton(
-                        text = "Adicionar despesa", onClick = onNavigateToAddExpenses,
+                        text = stringResource(R.string.ui_add_expense),
+                        onClick = onNavigateToAddExpenses,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -197,5 +227,5 @@ private fun GroupDetailsLoadingPreview() = GroupDetailsPreviewContent(GroupDetai
 @Preview(showBackground = true)
 @Composable
 private fun GroupDetailsErrorPreview() = GroupDetailsPreviewContent(
-    GroupDetailsContract.State(isLoading = false, errorMessage = "Verifique sua conexão.")
+    GroupDetailsContract.State(isLoading = false, errorMessage = R.string.ui_check_your_connection)
 )

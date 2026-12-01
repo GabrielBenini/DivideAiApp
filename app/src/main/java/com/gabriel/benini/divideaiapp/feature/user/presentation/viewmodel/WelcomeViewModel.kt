@@ -1,5 +1,7 @@
 package com.gabriel.benini.divideaiapp.feature.user.presentation.viewmodel
 
+import com.gabriel.benini.divideaiapp.R
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gabriel.benini.divideaiapp.feature.user.domain.usecase.CreateUserUseCase
@@ -28,6 +30,7 @@ class WelcomeViewModel @Inject constructor(
                     else it.copy(name = event.name, nameError = null, errorMessage = null)
                 }
             }
+
             WelcomeContract.Event.Submit -> submit()
         }
     }
@@ -37,7 +40,7 @@ class WelcomeViewModel @Inject constructor(
         if (state.isLoading || state.isCompleted) return
         val name = state.name.trim()
         if (state.pendingUserId == null && name.isBlank()) {
-            _uiState.update { it.copy(nameError = "Informe seu nome.") }
+            _uiState.update { it.copy(nameError = R.string.ui_enter_your_name) }
             return
         }
         _uiState.update { it.copy(isLoading = true, nameError = null, errorMessage = null) }
@@ -51,9 +54,11 @@ class WelcomeViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(errorMessage = if (it.pendingUserId != null)
-                        "Cadastro realizado, mas não foi possível salvar a sessão. Tente novamente."
-                    else "Não foi possível realizar o cadastro. Tente novamente.")
+                    it.copy(
+                        errorMessage = if (it.pendingUserId != null)
+                            R.string.ui_profile_created_but_the_session_could_not_be_saved_try_again
+                        else R.string.ui_could_not_create_your_profile_try_again
+                    )
                 }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }

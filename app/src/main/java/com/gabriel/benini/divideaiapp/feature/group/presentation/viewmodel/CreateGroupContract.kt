@@ -3,8 +3,8 @@ package com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel
 object CreateGroupContract {
     data class State(
         val name: String = "",
-        val nameError: String? = null,
-        val errorMessage: String? = null,
+        val nameError: Int? = null,
+        val errorMessage: Int? = null,
         val isLoading: Boolean = false,
         val isCompleted: Boolean = false
     )

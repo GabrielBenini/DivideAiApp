@@ -1,5 +1,8 @@
 package com.gabriel.benini.divideaiapp.core.ui.components
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -107,7 +110,7 @@ private fun DivideAiTextFieldPreview() {
                 DivideAiTextField(
                     value = "",
                     onValueChange = {},
-                    label = "Seu nome",
+                    label = stringResource(R.string.ui_your_name),
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = "Digite seu nome"
                 )
@@ -116,7 +119,7 @@ private fun DivideAiTextFieldPreview() {
                 DivideAiTextField(
                     value = "Viagem à praia",
                     onValueChange = {},
-                    label = "Nome do grupo",
+                    label = stringResource(R.string.ui_group_name),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -124,7 +127,7 @@ private fun DivideAiTextFieldPreview() {
                 DivideAiTextField(
                     value = "",
                     onValueChange = {},
-                    label = "Seu nome",
+                    label = stringResource(R.string.ui_your_name),
                     modifier = Modifier.fillMaxWidth(),
                     leadingIcon = {
                         Icon(
@@ -138,7 +141,7 @@ private fun DivideAiTextFieldPreview() {
                 DivideAiTextField(
                     value = "",
                     onValueChange = {},
-                    label = "Nome do grupo",
+                    label = stringResource(R.string.ui_group_name),
                     modifier = Modifier.fillMaxWidth(),
                     isError = true,
                     supportingText = "Campo obrigatório"
@@ -148,7 +151,7 @@ private fun DivideAiTextFieldPreview() {
                 DivideAiTextField(
                     value = "Gabriel",
                     onValueChange = {},
-                    label = "Seu nome",
+                    label = stringResource(R.string.ui_your_name),
                     modifier = Modifier.fillMaxWidth(),
                     enabled = false
                 )
@@ -166,7 +169,7 @@ private fun DivideAiTextFieldPreview() {
                 DivideAiTextField(
                     value = "150,00",
                     onValueChange = {},
-                    label = "Valor da despesa",
+                    label = stringResource(R.string.ui_expense_amount),
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal

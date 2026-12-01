@@ -3,7 +3,7 @@ package com.gabriel.benini.divideaiapp.feature.settlement.presentation.viewmodel
 object SettlementContract {
     data class State(
         val busy: Boolean = false,
-        val error: String? = null,
+        val error: Int? = null,
         val settlement: com.gabriel.benini.divideaiapp.feature.settlement.domain.model.GroupSettlement? = null
     )
 

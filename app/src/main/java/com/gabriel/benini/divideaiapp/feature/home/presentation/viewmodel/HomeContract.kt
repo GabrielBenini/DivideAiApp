@@ -6,12 +6,13 @@ object HomeContract {
         val isLoading: Boolean = true,
         val userName: String = "",
         val groups: List<GroupItem> = emptyList(),
-        val errorMessage: String? = null
+        val errorMessage: Int? = null
     ) {
         val totalToReceive get() = groups.sumOf { it.balanceInCents.coerceAtLeast(0L) }
         val totalToPay get() = groups.sumOf { -it.balanceInCents.coerceAtMost(0L) }
         val totalBalance get() = totalToReceive - totalToPay
     }
+
     sealed interface Event {
         data class Load(val userId: Long) : Event
     }

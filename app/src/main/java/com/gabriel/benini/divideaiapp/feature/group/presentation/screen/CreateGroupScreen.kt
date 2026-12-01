@@ -1,5 +1,8 @@
 package com.gabriel.benini.divideaiapp.feature.group.presentation.screen
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+
 import com.gabriel.benini.divideaiapp.core.ui.components.DivideAiLogo
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
@@ -8,8 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,7 +41,7 @@ fun CreateGroupScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            DivideAiTopAppBar(title = "Criar grupo", onNavigateBack = {
+            DivideAiTopAppBar(title = stringResource(R.string.ui_create_group), onNavigateBack = {
                 if (canSubmit) onNavigateBack()
             })
         }
@@ -63,22 +64,25 @@ fun CreateGroupScreen(
                     .fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(spacing.large)
             ) {
-                Text("Novo grupo", style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    "Organize e compartilhe despesas com outras pessoas.",
+                    stringResource(R.string.ui_new_group),
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                Text(
+                    stringResource(R.string.ui_organize_and_share_expenses_with_others),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 DivideAiTextField(
                     value = state.name,
                     onValueChange = onNameChanged,
-                    label = "Nome do grupo",
-                    placeholder = "Ex.: Viagem de férias",
+                    label = stringResource(R.string.ui_group_name),
+                    placeholder = stringResource(R.string.ui_e_g_holiday_trip),
                     modifier = Modifier.fillMaxWidth(),
                     enabled = canSubmit,
                     isError = state.nameError != null,
-                    supportingText = state.nameError
-                        ?: "Escolha um nome para identificar seu grupo.",
+                    supportingText = state.nameError?.let { stringResource(it) }
+                        ?: stringResource(R.string.ui_choose_a_name_for_your_group),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Sentences,
                         imeAction = ImeAction.Done
@@ -87,13 +91,13 @@ fun CreateGroupScreen(
                 )
                 state.errorMessage?.let {
                     Text(
-                        it,
+                        stringResource(it),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
                 DivideAiButton(
-                    text = "Criar grupo",
+                    text = stringResource(R.string.ui_create_group),
                     onClick = onSubmit,
                     modifier = Modifier.fillMaxWidth(),
                     enabled = canSubmit,
@@ -116,7 +120,7 @@ private fun CreateGroupPreview() {
 private fun CreateGroupErrorPreview() {
     DivideAiAppTheme {
         CreateGroupScreen(
-            CreateGroupContract.State(nameError = "Informe o nome do grupo."),
+            CreateGroupContract.State(nameError = R.string.ui_enter_the_group_name),
             {},
             {},
             {})

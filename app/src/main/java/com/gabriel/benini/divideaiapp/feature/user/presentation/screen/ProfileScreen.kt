@@ -1,5 +1,8 @@
 package com.gabriel.benini.divideaiapp.feature.user.presentation.screen
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -27,7 +30,7 @@ fun ProfileScreen(
     BackHandler(enabled = state.busy) { }
     Scaffold(topBar = {
         DivideAiTopAppBar(
-            title = "Meu perfil",
+            title = stringResource(R.string.ui_my_profile),
             onNavigateBack = { if (!state.busy) onBack() })
     }) { padding ->
         Column(
@@ -39,12 +42,12 @@ fun ProfileScreen(
                 .padding(MaterialTheme.spacing.large),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
         ) {
-            if (state.busy) DivideAiLoading(message = "Aguarde...")
+            if (state.busy) DivideAiLoading(message = stringResource(R.string.ui_please_wait))
             state.error?.let {
                 DivideAiErrorState(
-                    title = "Algo deu errado",
-                    description = it,
-                    actionLabel = "Atualizar dados",
+                    title = stringResource(R.string.ui_something_went_wrong),
+                    description = stringResource(it),
+                    actionLabel = stringResource(R.string.ui_refresh_data),
                     onAction = onRetry
                 )
             }
@@ -54,34 +57,40 @@ fun ProfileScreen(
             ) {
                 DivideAiAvatar(state.name, large = true)
                 Text(state.name, style = MaterialTheme.typography.headlineSmall)
-                Text("Seu perfil no DivideAí", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.ui_your_divideai_profile),
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
-            Text("Informações pessoais", style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(R.string.ui_personal_information),
+                style = MaterialTheme.typography.titleLarge
+            )
             DivideAiTextField(
                 state.name,
                 { onEvent(Event.Name(it)) },
-                "Seu nome",
+                stringResource(R.string.ui_your_name),
                 modifier = Modifier.fillMaxWidth(),
                 enabled = state.loaded && !state.busy
             )
             DivideAiButton(
-                "Salvar alterações",
+                stringResource(R.string.ui_save_changes),
                 onClick = { userId?.let { onEvent(Event.Save(it)) } },
                 modifier = Modifier.fillMaxWidth(), enabled = state.loaded && !state.busy
             )
-            if (state.saved) Text("Perfil atualizado.")
-            Text("Conta", style = MaterialTheme.typography.titleLarge)
+            if (state.saved) Text(stringResource(R.string.ui_profile_updated))
+            Text(stringResource(R.string.ui_account), style = MaterialTheme.typography.titleLarge)
             var confirm by remember { mutableStateOf(false) }
             DivideAiButton(
-                "Encerrar sessão",
+                stringResource(R.string.ui_sign_out),
                 onClick = { confirm = true },
                 modifier = Modifier.fillMaxWidth(), variant = ButtonVariant.Outlined,
                 enabled = !state.busy
             )
             if (confirm) DivideAiDialog(
-                "Encerrar sessão?",
-                "O MVP não permite recuperar o perfil após sair. Seus dados continuam no servidor.",
-                "Sair",
+                stringResource(R.string.ui_sign_out_alt),
+                stringResource(R.string.ui_this_mvp_cannot_recover_your_profile_after_signing_out_your_data_remains_on_the_server),
+                stringResource(R.string.ui_sign_out_confirm),
                 { confirm = false; onEvent(Event.Logout) },
                 { confirm = false },
                 isDestructive = true

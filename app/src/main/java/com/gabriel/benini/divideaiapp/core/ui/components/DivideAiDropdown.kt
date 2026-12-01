@@ -1,5 +1,8 @@
 package com.gabriel.benini.divideaiapp.core.ui.components
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -130,7 +133,7 @@ private fun DivideAiDropdownPreview() {
                         selectedParticipant = it
                     },
                     optionLabel = { it },
-                    label = "Quem pagou?",
+                    label = stringResource(R.string.ui_who_paid),
                     placeholder = "Selecionar"
                 )
 
@@ -139,7 +142,7 @@ private fun DivideAiDropdownPreview() {
                     selectedOption = "Gabriel",
                     onOptionSelected = {},
                     optionLabel = { it },
-                    label = "Quem pagou?",
+                    label = stringResource(R.string.ui_who_paid),
                 )
 
                 DivideAiDropdown(
@@ -147,7 +150,7 @@ private fun DivideAiDropdownPreview() {
                     selectedOption = null,
                     onOptionSelected = {},
                     optionLabel = { it },
-                    label = "Quem pagou?",
+                    label = stringResource(R.string.ui_who_paid),
                     isError = true,
                     supportingText = "Selecione um participante"
                 )
@@ -157,7 +160,7 @@ private fun DivideAiDropdownPreview() {
                     selectedOption = null,
                     onOptionSelected = {},
                     optionLabel = { it },
-                    label = "Quem pagou?",
+                    label = stringResource(R.string.ui_who_paid),
                     placeholder = "Gabriel",
                     enabled = false
                 )

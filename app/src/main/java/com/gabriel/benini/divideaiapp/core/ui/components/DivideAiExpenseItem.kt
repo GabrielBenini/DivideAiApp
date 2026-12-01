@@ -1,5 +1,8 @@
 package com.gabriel.benini.divideaiapp.core.ui.components
 
+import com.gabriel.benini.divideaiapp.R
+import androidx.compose.ui.res.stringResource
+
 import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -74,7 +77,7 @@ fun DivideAiExpenseItem(
             )
 
             Text(
-                text = "Pago por $paidByUserName",
+                text = stringResource(R.string.paid_by, paidByUserName),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -82,7 +85,8 @@ fun DivideAiExpenseItem(
             date?.let {
                 Text(
                     text = it.format(
-                        DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                        DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.SHORT)
+                            .withLocale(androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -1,5 +1,7 @@
 package com.gabriel.benini.divideaiapp.feature.expense.presentation.viewmodel
 
+import com.gabriel.benini.divideaiapp.R
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,7 +31,7 @@ class ExpensesViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                update { it.copy(error = "Não foi possível concluir a operação. Verifique a conexão e os dados.") }
+                update { it.copy(error = R.string.ui_could_not_complete_the_operation_check_your_connection_and_data) }
             } finally {
                 update { it.copy(busy = false) }
             }
