@@ -72,7 +72,7 @@ fun MembersScreen(
                 },
                 selectedOption = available.firstOrNull { it.id == state.selected },
                 onOptionSelected = { onEvent(Event.Select(it.id)) },
-                optionLabel = { "${it.name} · #${it.id}" },
+                optionLabel = { it.name },
                 label = "Adicionar participante",
                 enabled = !state.busy
             )
