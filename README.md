@@ -17,27 +17,36 @@ DivideAí is a native Android application for organizing shared expenses, tracki
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/light/Screenshot_20261201_172542.png" width="240" alt="Home"> | <img src="docs/screenshots/light/Screenshot_20261201_172518.png" width="240" alt="Group details"> | <img src="docs/screenshots/light/Screenshot_20261201_172607.png" width="240" alt="Expenses"> |
 
-| Participants | Add expense | Edit expense |
+| Add expense | Suggested transfers | Participant summary |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/light/Screenshot_20261201_172556.png" width="240" alt="Participants"> | <img src="docs/screenshots/light/Screenshot_20261201_172641.png" width="240" alt="Add expense"> | <img src="docs/screenshots/light/Screenshot_20261201_172950.png" width="240" alt="Edit expense"> |
-
-| Suggested transfers | Participant summary | Profile |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/light/Screenshot_20261201_172701.png" width="240" alt="Suggested transfers"> | <img src="docs/screenshots/light/Screenshot_20261201_172710.png" width="240" alt="Participant summary"> | <img src="docs/screenshots/light/Screenshot_20261201_172725.png" width="240" alt="Profile"> |
-
-| Create group |
-| :---: |
-| <img src="docs/screenshots/light/Screenshot_20261201_172928.png" width="240" alt="Create group"> |
+| <img src="docs/screenshots/light/Screenshot_20261201_172641.png" width="240" alt="Add expense"> | <img src="docs/screenshots/light/Screenshot_20261201_172701.png" width="240" alt="Suggested transfers"> | <img src="docs/screenshots/light/Screenshot_20261201_172710.png" width="240" alt="Participant summary"> |
 
 ### Dark mode
 
-| Welcome | Home | Group details |
+| Welcome | Home | Suggested transfers |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/dark/Screenshot_20261201_173158.png" width="240" alt="Welcome"> | <img src="docs/screenshots/dark/Screenshot_20261201_173011.png" width="240" alt="Home"> | <img src="docs/screenshots/dark/Screenshot_20261201_173019.png" width="240" alt="Group details"> |
+| <img src="docs/screenshots/dark/Screenshot_20261201_173158.png" width="240" alt="Welcome"> | <img src="docs/screenshots/dark/Screenshot_20261201_173011.png" width="240" alt="Home"> | <img src="docs/screenshots/dark/Screenshot_20261201_173041.png" width="240" alt="Suggested transfers"> |
 
-| Expenses | Suggested transfers |
+<details>
+<summary>Additional screenshots (6)</summary>
+
+#### Light mode
+
+| Participants | Edit expense | Create group |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/light/Screenshot_20261201_172556.png" width="240" alt="Participants"> | <img src="docs/screenshots/light/Screenshot_20261201_172950.png" width="240" alt="Edit expense"> | <img src="docs/screenshots/light/Screenshot_20261201_172928.png" width="240" alt="Create group"> |
+
+| Profile |
+| :---: |
+| <img src="docs/screenshots/light/Screenshot_20261201_172725.png" width="240" alt="Profile"> |
+
+#### Dark mode
+
+| Group details | Expenses |
 | :---: | :---: |
-| <img src="docs/screenshots/dark/Screenshot_20261201_173030.png" width="240" alt="Expenses"> | <img src="docs/screenshots/dark/Screenshot_20261201_173041.png" width="240" alt="Suggested transfers"> |
+| <img src="docs/screenshots/dark/Screenshot_20261201_173019.png" width="240" alt="Group details"> | <img src="docs/screenshots/dark/Screenshot_20261201_173030.png" width="240" alt="Expenses"> |
+
+</details>
 
 ## Features
 
