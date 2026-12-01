@@ -8,6 +8,13 @@ DivideAí is a native Android application for organizing shared expenses, tracki
 ![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4)
 ![Architecture](https://img.shields.io/badge/Architecture-MVVM%20%2B%20Clean-047857)
 ![Android](https://img.shields.io/badge/Android-API%2026%2B-3DDC84)
+![Release](https://img.shields.io/badge/Release-v1.0.0-047857)
+
+[![Download APK](https://img.shields.io/badge/Download-APK-047857?style=for-the-badge&logo=android&logoColor=white)](https://github.com/GabrielBenini/DivideAiApp/releases/download/v1.0.0/DivideAi-v1.0.0.apk)
+
+**Version:** v1.0.0 · **Size:** 10.5 MB · **Requires:** Android 8.0+
+
+[View release notes](https://github.com/GabrielBenini/DivideAiApp/releases/tag/v1.0.0) · [Backend repository](https://github.com/GabrielBenini/DivideAi) · [Developer portfolio](https://gabrielbenini-portfolio.vercel.app/en)
 
 ## Screenshots
 
@@ -155,9 +162,37 @@ cd DivideAiApp
 
 Open the project in Android Studio, synchronize Gradle and run the `app` configuration. To use a local backend, update the base URL in `NetworkConstants.kt`. For the standard Android emulator, use `http://10.0.2.2:8080/` when the backend runs locally on port 8080.
 
-### APK
+### Download and install the APK
 
-A signed APK is intended to be distributed through [GitHub Releases](https://github.com/GabrielBenini/DivideAiApp/releases). Check the releases page for availability.
+A signed APK is available through GitHub Releases. Android Studio is not required to install or use the application.
+
+[![Download APK](https://img.shields.io/badge/Download-v1.0.0-047857?style=for-the-badge&logo=android&logoColor=white)](https://github.com/GabrielBenini/DivideAiApp/releases/download/v1.0.0/DivideAi-v1.0.0.apk)
+
+| Information | Details |
+| --- | --- |
+| Version | v1.0.0 |
+| Release type | MVP / Pre-release |
+| File | DivideAi-v1.0.0.apk |
+| File size | 10.5 MB |
+| Minimum Android version | Android 8.0 (API 26) |
+| Internet connection | Required |
+| Languages | English and Portuguese |
+
+#### Installation
+
+1. Download the APK using the button above.
+2. Open the downloaded file on your Android device.
+3. Allow installation from the selected source if required and supported by your device.
+4. Install and launch DivideAí.
+5. Create a demonstration profile and start exploring the application.
+
+The application is connected to the hosted backend, so no local server configuration is required.
+
+> **Note:** The backend is hosted on free cloud infrastructure. The first request after a period of inactivity may take longer than usual.
+
+> **Security:** This is a demonstration MVP without real authentication or authorization. Use fictional data only.
+
+For release notes and future versions, visit the [GitHub Releases page](https://github.com/GabrielBenini/DivideAiApp/releases).
 
 ## Testing
 
@@ -182,3 +217,7 @@ Potential improvements include secure authentication and authorization, group in
 
 - [GitHub](https://github.com/GabrielBenini)
 - [Portfolio](https://gabrielbenini-portfolio.vercel.app/en)
+
+---
+
+**Share moments, split expenses.**
