@@ -1,33 +1,26 @@
 package com.gabriel.benini.divideaiapp.core.navigation
 
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.*
 import androidx.navigation.toRoute
+import androidx.navigation.NavDestination.Companion.hasRoute
+import kotlinx.coroutines.delay
 import com.gabriel.benini.divideaiapp.core.session.presentation.screen.SplashScreen
 import com.gabriel.benini.divideaiapp.core.session.presentation.viewmodel.SessionViewModel
-import com.gabriel.benini.divideaiapp.feature.expense.presentation.screen.ExpensesScreen
-import com.gabriel.benini.divideaiapp.feature.group.presentation.screen.CreateGroupScreen
-import com.gabriel.benini.divideaiapp.feature.group.presentation.screen.GroupDetailsScreen
-import com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel.CreateGroupContract
-import com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel.CreateGroupViewModel
-import com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel.GroupDetailsContract
-import com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel.GroupDetailsViewModel
-import com.gabriel.benini.divideaiapp.feature.home.presentation.screen.HomeScreen
-import com.gabriel.benini.divideaiapp.feature.home.presentation.viewmodel.HomeContract
-import com.gabriel.benini.divideaiapp.feature.home.presentation.viewmodel.HomeViewModel
-import com.gabriel.benini.divideaiapp.feature.user.presentation.screen.WelcomeScreen
-import com.gabriel.benini.divideaiapp.feature.user.presentation.viewmodel.WelcomeViewModel
-import kotlinx.coroutines.delay
-import kotlin.time.Duration.Companion.milliseconds
+import com.gabriel.benini.divideaiapp.feature.home.presentation.screen.*
+import com.gabriel.benini.divideaiapp.feature.home.presentation.viewmodel.*
+import com.gabriel.benini.divideaiapp.feature.group.presentation.screen.*
+import com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel.*
+import com.gabriel.benini.divideaiapp.feature.expense.presentation.screen.*
+import com.gabriel.benini.divideaiapp.feature.expense.presentation.viewmodel.*
+import com.gabriel.benini.divideaiapp.feature.settlement.presentation.screen.*
+import com.gabriel.benini.divideaiapp.feature.settlement.presentation.viewmodel.*
+import com.gabriel.benini.divideaiapp.feature.user.presentation.screen.*
+import com.gabriel.benini.divideaiapp.feature.user.presentation.viewmodel.*
 
 @Composable
 fun AppNavHost(
@@ -35,277 +28,163 @@ fun AppNavHost(
     sessionViewModel: SessionViewModel = hiltViewModel()
 ) {
     val sessionState by sessionViewModel.uiState.collectAsStateWithLifecycle()
-
-    NavHost(
-        navController = navController,
-        startDestination = Route.Splash
-    ) {
-
-        composable<Route.Splash> {
-
-            LaunchedEffect(sessionState) {
-                if (
-                    !sessionState.isLoading &&
-                    sessionState.errorMessage == null
-                ) {
-                    delay(1500L.milliseconds)
-
-                    if (sessionState.userId == null) {
-                        navController.navigate(Route.Welcome) {
-                            popUpTo<Route.Splash> {
-                                inclusive = true
-                            }
-                            launchSingleTop = true
-                        }
-                    } else {
-                        navController.navigate(Route.Home) {
-                            popUpTo<Route.Splash> {
-                                inclusive = true
-                            }
-                            launchSingleTop = true
-                        }
-                    }
-                }
+    val entry by navController.currentBackStackEntryAsState()
+    val userId = sessionState.userId
+    LaunchedEffect(sessionState, entry?.destination) {
+        val destination = entry?.destination ?: return@LaunchedEffect
+        if (sessionState.isLoading || sessionState.errorMessage != null) return@LaunchedEffect
+        if (destination.hasRoute<Route.Splash>()) delay(1500L)
+        if (userId == null && !destination.hasRoute<Route.Welcome>()) {
+            navController.navigate(Route.Welcome) {
+                popUpTo(navController.graph.id) {
+                    inclusive = true
+                }; launchSingleTop = true
             }
-
+        } else if (userId != null && (destination.hasRoute<Route.Splash>() || destination.hasRoute<Route.Welcome>())) {
+            navController.navigate(Route.Home) {
+                popUpTo(navController.graph.id) {
+                    inclusive = true
+                }; launchSingleTop = true
+            }
+        }
+    }
+    NavHost(navController, startDestination = Route.Splash) {
+        composable<Route.Splash> {
             SplashScreen(
                 isLoading = sessionState.isLoading,
                 errorMessage = sessionState.errorMessage,
                 onRetry = sessionViewModel::retry
             )
         }
-
         composable<Route.Welcome> {
-
-            val welcomeViewModel: WelcomeViewModel = hiltViewModel()
-
-            val welcomeState by welcomeViewModel.uiState
-                .collectAsStateWithLifecycle()
-
-            LaunchedEffect(sessionState) {
-                if (
-                    !sessionState.isLoading &&
-                    sessionState.errorMessage == null &&
-                    sessionState.userId != null
-                ) {
-                    navController.navigate(Route.Home) {
-                        popUpTo<Route.Welcome> {
-                            inclusive = true
-                        }
-                        launchSingleTop = true
-                    }
-                }
-            }
-
-            WelcomeScreen(
-                state = welcomeState,
-                onEvent = welcomeViewModel::onEvent
-            )
+            val vm: WelcomeViewModel = hiltViewModel();
+            val state by vm.uiState.collectAsStateWithLifecycle(); WelcomeScreen(
+            state = state,
+            onEvent = vm::onEvent
+        )
         }
-
         composable<Route.Home> {
-
-            val homeViewModel: HomeViewModel = hiltViewModel()
-
-            val homeState by homeViewModel.uiState
-                .collectAsStateWithLifecycle()
-
-            val userId = sessionState.userId
-
-            LifecycleResumeEffect(userId) {
-
-                if (userId != null) {
-                    homeViewModel.onEvent(
-                        HomeContract.Event.Load(userId)
-                    )
-                }
-
-                onPauseOrDispose {}
-            }
-
+            val vm: HomeViewModel = hiltViewModel();
+            val state by vm.uiState.collectAsStateWithLifecycle()
+            LifecycleResumeEffect(userId) { userId?.let { vm.onEvent(HomeContract.Event.Load(it)) }; onPauseOrDispose {} }
             HomeScreen(
-                state = homeState,
-
-                onRetry = {
-                    userId?.let {
-                        homeViewModel.onEvent(
-                            HomeContract.Event.Load(it)
-                        )
-                    }
-                },
-
-                onNavigateToProfile = {
-                    navController.navigate(Route.Profile)
-                },
-
-                onNavigateToCreateGroup = {
-                    navController.navigate(Route.CreateGroup)
-                },
-
-                onNavigateToGroupDetails = { groupId ->
-                    navController.navigate(
-                        Route.GroupDetails(groupId)
-                    )
-                }
-            )
+                state = state,
+                onRetry = { userId?.let { vm.onEvent(HomeContract.Event.Load(it)) } },
+                onNavigateToProfile = { navController.navigate(Route.Profile) },
+                onNavigateToCreateGroup = { navController.navigate(Route.CreateGroup) },
+                onNavigateToGroupDetails = { navController.navigate(Route.GroupDetails(it)) })
         }
-
-        composable<Route.Profile> {
-            Text("Profile Screen")
-        }
-
         composable<Route.CreateGroup> {
-
-            val createGroupViewModel: CreateGroupViewModel =
-                hiltViewModel()
-
-            val createGroupState by createGroupViewModel.uiState
-                .collectAsStateWithLifecycle()
-
-            LaunchedEffect(createGroupState.isCompleted) {
-                if (createGroupState.isCompleted) {
-                    navController.popBackStack()
-                }
-            }
-
+            val vm: CreateGroupViewModel = hiltViewModel();
+            val state by vm.uiState.collectAsStateWithLifecycle()
+            LaunchedEffect(state.isCompleted) { if (state.isCompleted) navController.popBackStack() }
             CreateGroupScreen(
-                state = createGroupState,
-
-                onNameChanged = { name ->
-                    createGroupViewModel.onEvent(
-                        CreateGroupContract.Event.NameChanged(name)
-                    )
-                },
-
-                onSubmit = {
-                    createGroupViewModel.onEvent(
-                        CreateGroupContract.Event.Submit(
-                            userId = sessionState.userId
-                        )
-                    )
-                },
-
-                onNavigateBack = {
-                    navController.popBackStack()
-                }
-            )
+                state = state,
+                onNameChanged = { vm.onEvent(CreateGroupContract.Event.NameChanged(it)) },
+                onSubmit = { vm.onEvent(CreateGroupContract.Event.Submit(userId)) },
+                onNavigateBack = { navController.popBackStack() })
         }
-
-        composable<Route.GroupDetails> { backStackEntry ->
-
-            val route = backStackEntry.toRoute<Route.GroupDetails>()
-            val groupId = route.groupId
-            val userId = sessionState.userId
-
-            val groupDetailsViewModel: GroupDetailsViewModel =
-                hiltViewModel()
-
-            val groupDetailsState by groupDetailsViewModel.uiState
-                .collectAsStateWithLifecycle()
-
-            LifecycleResumeEffect(groupId, userId) {
-
-                if (userId != null) {
-                    groupDetailsViewModel.onEvent(
-                        GroupDetailsContract.Event.Load(
-                            groupId = groupId,
-                            userId = userId
-                        )
-                    )
-                }
-
-                onPauseOrDispose {}
-            }
-
+        composable<Route.GroupDetails> { entry ->
+            val id = entry.toRoute<Route.GroupDetails>().groupId
+            val vm: GroupDetailsViewModel = hiltViewModel();
+            val state by vm.uiState.collectAsStateWithLifecycle()
+            val load = { userId?.let { vm.onEvent(GroupDetailsContract.Event.Load(id, it)) }; Unit }
+            LifecycleResumeEffect(id, userId) { load(); onPauseOrDispose {} }
             GroupDetailsScreen(
-                state = groupDetailsState,
-
-                onRetry = {
-                    userId?.let {
-                        groupDetailsViewModel.onEvent(
-                            GroupDetailsContract.Event.Load(
-                                groupId = groupId,
-                                userId = it
-                            )
-                        )
-                    }
-                },
-
-                onNavigateToMembers = {
-                    navController.navigate(
-                        Route.Members(groupId)
-                    )
-                },
-
-                onNavigateToExpenses = {
-                    navController.navigate(
-                        Route.Expenses(groupId)
-                    )
-                },
-
-                onNavigateToAddExpenses = {
-                    navController.navigate(
-                        Route.AddExpense(groupId)
-                    )
-                },
-
-                onNavigateToSettlement = {
-                    navController.navigate(
-                        Route.Settlement(groupId)
-                    )
-                },
-
-                onNavigateBack = {
-                    navController.popBackStack()
-                }
+                state = state,
+                onRetry = load,
+                onNavigateToMembers = { navController.navigate(Route.Members(id)) },
+                onNavigateToExpenses = { navController.navigate(Route.Expenses(id)) },
+                onNavigateToAddExpenses = { navController.navigate(Route.AddExpense(id)) },
+                onNavigateToSettlement = { navController.navigate(Route.Settlement(id)) },
+                onNavigateBack = { navController.popBackStack() })
+        }
+        composable<Route.Members> { entry ->
+            val id = entry.toRoute<Route.Members>().groupId
+            val vm: MembersViewModel = hiltViewModel();
+            val state by vm.uiState.collectAsStateWithLifecycle()
+            val load = { vm.onEvent(MembersContract.Event.Load(id)); Unit }
+            LifecycleResumeEffect(id) { load(); onPauseOrDispose {} }
+            MembersScreen(
+                state = state,
+                onEvent = vm::onEvent,
+                onBack = { navController.popBackStack() },
+                onRetry = load,
+                groupId = id,
+                userId = userId
             )
         }
-
-        composable<Route.Members> { backStackEntry ->
-
-            val route = backStackEntry.toRoute<Route.Members>()
-            val groupId = route.groupId
-
-            Text("Members Screen - ID $groupId")
-        }
-
-        composable<Route.Expenses> { backStackEntry ->
-
-            val route = backStackEntry.toRoute<Route.Expenses>()
-            val groupId = route.groupId
-
+        composable<Route.Expenses> { entry ->
+            val id = entry.toRoute<Route.Expenses>().groupId
+            val vm: ExpensesViewModel = hiltViewModel();
+            val state by vm.uiState.collectAsStateWithLifecycle()
+            val load = { vm.onEvent(ExpensesContract.Event.Load(id)); Unit }
+            LifecycleResumeEffect(id) { load(); onPauseOrDispose {} }
             ExpensesScreen(
-                groupId = groupId,
-                onNavigateToEditExpense = { expenseId ->
-                    navController.navigate(
-                        Route.EditExpense(expenseId)
-                    )
-                }
+                state = state,
+                onEvent = vm::onEvent,
+                onBack = { navController.popBackStack() },
+                onRetry = load,
+                groupId = id,
+                onAdd = { navController.navigate(Route.AddExpense(id)) },
+                onEdit = { navController.navigate(Route.EditExpense(it)) })
+        }
+        composable<Route.AddExpense> { entry ->
+            val id = entry.toRoute<Route.AddExpense>().groupId
+            val vm: AddExpenseViewModel = hiltViewModel();
+            val state by vm.uiState.collectAsStateWithLifecycle()
+            val load = { vm.onEvent(AddExpenseContract.Event.Load(id)); Unit }
+            LaunchedEffect(id) { if (!state.loaded) load() }
+            LaunchedEffect(state.completed) { if (state.completed) navController.popBackStack() }
+            AddExpenseScreen(
+                state = state,
+                onEvent = vm::onEvent,
+                onBack = { navController.popBackStack() },
+                onRetry = load,
+                id = id
             )
         }
-
-        composable<Route.AddExpense> { backStackEntry ->
-
-            val route = backStackEntry.toRoute<Route.AddExpense>()
-            val groupId = route.groupId
-
-            Text("AddExpense Screen - ID $groupId")
+        composable<Route.EditExpense> { entry ->
+            val id = entry.toRoute<Route.EditExpense>().expenseId
+            val vm: EditExpenseViewModel = hiltViewModel();
+            val state by vm.uiState.collectAsStateWithLifecycle()
+            val load = { vm.onEvent(EditExpenseContract.Event.Load(id)); Unit }
+            LaunchedEffect(id) { if (!state.loaded) load() }
+            LaunchedEffect(state.completed) { if (state.completed) navController.popBackStack() }
+            EditExpenseScreen(
+                state = state,
+                onEvent = vm::onEvent,
+                onBack = { navController.popBackStack() },
+                onRetry = load,
+                id = id
+            )
         }
-
-        composable<Route.EditExpense> { backStackEntry ->
-
-            val route = backStackEntry.toRoute<Route.EditExpense>()
-            val expenseId = route.expenseId
-
-            Text("EditExpense Screen - ID $expenseId")
+        composable<Route.Settlement> { entry ->
+            val id = entry.toRoute<Route.Settlement>().groupId
+            val vm: SettlementViewModel = hiltViewModel();
+            val state by vm.uiState.collectAsStateWithLifecycle()
+            val load = { vm.onEvent(SettlementContract.Event.Load(id)); Unit }
+            LifecycleResumeEffect(id) { load(); onPauseOrDispose {} }
+            SettlementScreen(
+                state = state,
+                onEvent = vm::onEvent,
+                onBack = { navController.popBackStack() },
+                onRetry = load
+            )
         }
-
-        composable<Route.Settlement> { backStackEntry ->
-
-            val route = backStackEntry.toRoute<Route.Settlement>()
-            val groupId = route.groupId
-
-            Text("Settlement Screen - ID $groupId")
+        composable<Route.Profile> { entry ->
+            val id = userId
+            val vm: ProfileViewModel = hiltViewModel();
+            val state by vm.uiState.collectAsStateWithLifecycle()
+            val load = { id?.let { vm.onEvent(ProfileContract.Event.Load(it)) }; Unit }
+            LaunchedEffect(id) { if (!state.loaded) load() }
+            ProfileScreen(
+                state = state,
+                onEvent = vm::onEvent,
+                onBack = { navController.popBackStack() },
+                onRetry = load,
+                userId = userId
+            )
         }
     }
 }
