@@ -15,7 +15,10 @@ import androidx.navigation.toRoute
 import com.gabriel.benini.divideaiapp.core.session.presentation.screen.SplashScreen
 import com.gabriel.benini.divideaiapp.core.session.presentation.viewmodel.SessionViewModel
 import com.gabriel.benini.divideaiapp.feature.expense.presentation.screen.ExpensesScreen
+import com.gabriel.benini.divideaiapp.feature.group.presentation.screen.CreateGroupScreen
 import com.gabriel.benini.divideaiapp.feature.group.presentation.screen.GroupDetailsScreen
+import com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel.CreateGroupContract
+import com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel.CreateGroupViewModel
 import com.gabriel.benini.divideaiapp.feature.home.presentation.screen.HomeScreen
 import com.gabriel.benini.divideaiapp.feature.home.presentation.viewmodel.HomeContract
 import com.gabriel.benini.divideaiapp.feature.home.presentation.viewmodel.HomeViewModel
@@ -150,7 +153,40 @@ fun AppNavHost(
         }
 
         composable<Route.CreateGroup> {
-            Text("Create Group Screen")
+
+            val createGroupViewModel: CreateGroupViewModel =
+                hiltViewModel()
+
+            val createGroupState by createGroupViewModel.uiState
+                .collectAsStateWithLifecycle()
+
+            LaunchedEffect(createGroupState.isCompleted) {
+                if (createGroupState.isCompleted) {
+                    navController.popBackStack()
+                }
+            }
+
+            CreateGroupScreen(
+                state = createGroupState,
+
+                onNameChanged = { name ->
+                    createGroupViewModel.onEvent(
+                        CreateGroupContract.Event.NameChanged(name)
+                    )
+                },
+
+                onSubmit = {
+                    createGroupViewModel.onEvent(
+                        CreateGroupContract.Event.Submit(
+                            userId = sessionState.userId
+                        )
+                    )
+                },
+
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
         }
 
         composable<Route.GroupDetails> { backStackEntry ->
