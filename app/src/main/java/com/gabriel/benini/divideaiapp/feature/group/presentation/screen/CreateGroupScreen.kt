@@ -45,8 +45,13 @@ fun CreateGroupScreen(
         }
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
-                .imePadding().verticalScroll(rememberScrollState()).padding(spacing.extraLarge),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .consumeWindowInsets(padding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(spacing.extraLarge),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Surface(
@@ -56,13 +61,26 @@ fun CreateGroupScreen(
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(40.dp))
+                    Icon(
+                        Icons.Default.Person,
+                        contentDescription = null,
+                        modifier = Modifier.size(40.dp)
+                    )
                 }
             }
             Spacer(Modifier.height(spacing.xxLarge))
-            Column(Modifier.widthIn(max = 480.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.large)) {
+            Column(
+                Modifier
+                    .widthIn(max = 480.dp)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(spacing.large)
+            ) {
                 Text("Novo grupo", style = MaterialTheme.typography.headlineMedium)
-                Text("Organize e compartilhe despesas com outras pessoas.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Organize e compartilhe despesas com outras pessoas.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 DivideAiTextField(
                     value = state.name,
                     onValueChange = onNameChanged,
@@ -71,14 +89,28 @@ fun CreateGroupScreen(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = canSubmit,
                     isError = state.nameError != null,
-                    supportingText = state.nameError ?: "Escolha um nome para identificar seu grupo.",
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    supportingText = state.nameError
+                        ?: "Escolha um nome para identificar seu grupo.",
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        imeAction = ImeAction.Done
+                    ),
                     keyboardActions = KeyboardActions(onDone = { if (canSubmit) onSubmit() })
                 )
                 state.errorMessage?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
-                DivideAiButton(text = "Criar grupo", onClick = onSubmit, modifier = Modifier.fillMaxWidth(), enabled = canSubmit, isLoading = state.isLoading)
+                DivideAiButton(
+                    text = "Criar grupo",
+                    onClick = onSubmit,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = canSubmit,
+                    isLoading = state.isLoading
+                )
             }
         }
     }
@@ -94,11 +126,23 @@ private fun CreateGroupPreview() {
 @Preview(name = "Erro", showBackground = true)
 @Composable
 private fun CreateGroupErrorPreview() {
-    DivideAiAppTheme { CreateGroupScreen(CreateGroupContract.State(nameError = "Informe o nome do grupo."), {}, {}, {}) }
+    DivideAiAppTheme {
+        CreateGroupScreen(
+            CreateGroupContract.State(nameError = "Informe o nome do grupo."),
+            {},
+            {},
+            {})
+    }
 }
 
 @Preview(name = "Loading", showBackground = true)
 @Composable
 private fun CreateGroupLoadingPreview() {
-    DivideAiAppTheme { CreateGroupScreen(CreateGroupContract.State(name = "Viagem de férias", isLoading = true), {}, {}, {}) }
+    DivideAiAppTheme {
+        CreateGroupScreen(
+            CreateGroupContract.State(
+                name = "Viagem de férias",
+                isLoading = true
+            ), {}, {}, {})
+    }
 }

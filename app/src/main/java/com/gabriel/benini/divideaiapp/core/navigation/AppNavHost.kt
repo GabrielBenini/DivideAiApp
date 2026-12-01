@@ -19,6 +19,8 @@ import com.gabriel.benini.divideaiapp.feature.group.presentation.screen.CreateGr
 import com.gabriel.benini.divideaiapp.feature.group.presentation.screen.GroupDetailsScreen
 import com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel.CreateGroupContract
 import com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel.CreateGroupViewModel
+import com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel.GroupDetailsContract
+import com.gabriel.benini.divideaiapp.feature.group.presentation.viewmodel.GroupDetailsViewModel
 import com.gabriel.benini.divideaiapp.feature.home.presentation.screen.HomeScreen
 import com.gabriel.benini.divideaiapp.feature.home.presentation.viewmodel.HomeContract
 import com.gabriel.benini.divideaiapp.feature.home.presentation.viewmodel.HomeViewModel
@@ -193,21 +195,66 @@ fun AppNavHost(
 
             val route = backStackEntry.toRoute<Route.GroupDetails>()
             val groupId = route.groupId
+            val userId = sessionState.userId
+
+            val groupDetailsViewModel: GroupDetailsViewModel =
+                hiltViewModel()
+
+            val groupDetailsState by groupDetailsViewModel.uiState
+                .collectAsStateWithLifecycle()
+
+            LifecycleResumeEffect(groupId, userId) {
+
+                if (userId != null) {
+                    groupDetailsViewModel.onEvent(
+                        GroupDetailsContract.Event.Load(
+                            groupId = groupId,
+                            userId = userId
+                        )
+                    )
+                }
+
+                onPauseOrDispose {}
+            }
 
             GroupDetailsScreen(
-                groupId = groupId,
-                onNavigateToMembers = { id ->
-                    navController.navigate(Route.Members(id))
+                state = groupDetailsState,
+
+                onRetry = {
+                    userId?.let {
+                        groupDetailsViewModel.onEvent(
+                            GroupDetailsContract.Event.Load(
+                                groupId = groupId,
+                                userId = it
+                            )
+                        )
+                    }
                 },
-                onNavigateToExpenses = { id ->
-                    navController.navigate(Route.Expenses(id))
+
+                onNavigateToMembers = {
+                    navController.navigate(
+                        Route.Members(groupId)
+                    )
                 },
-                onNavigateToAddExpenses = { id ->
-                    navController.navigate(Route.AddExpense(id))
+
+                onNavigateToExpenses = {
+                    navController.navigate(
+                        Route.Expenses(groupId)
+                    )
                 },
-                onNavigateToSettlement = { id ->
-                    navController.navigate(Route.Settlement(id))
+
+                onNavigateToAddExpenses = {
+                    navController.navigate(
+                        Route.AddExpense(groupId)
+                    )
                 },
+
+                onNavigateToSettlement = {
+                    navController.navigate(
+                        Route.Settlement(groupId)
+                    )
+                },
+
                 onNavigateBack = {
                     navController.popBackStack()
                 }
